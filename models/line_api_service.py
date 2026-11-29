@@ -9,10 +9,13 @@ import base64
 import json
 import logging
 import time
+import re
+from urllib.parse import quote
 
 import requests as http_requests
 
 from odoo import api, models
+from odoo.exceptions import ValidationError
 
 _logger = logging.getLogger(__name__)
 
@@ -67,6 +70,16 @@ class LineApiService(models.AbstractModel):
     # ------------------------------------------------------------------
     # 私有：Credential 取得
     # ------------------------------------------------------------------
+
+    @staticmethod
+    def _line_path_segment(value):
+        """Opaque LINE identifiers must stay within exactly one URL segment."""
+        if isinstance(value, bool) or not isinstance(value, (str, int)):
+            raise ValidationError('Invalid LINE path identifier')
+        value = str(value)
+        if not re.fullmatch(r'[A-Za-z0-9_-]{1,128}', value, flags=re.ASCII):
+            raise ValidationError('Invalid LINE path identifier')
+        return quote(value, safe='')
 
     def _get_config(self, key, default=''):
         return self.env['ir.config_parameter'].sudo().get_param(key, default)
@@ -272,6 +285,7 @@ class LineApiService(models.AbstractModel):
         return profile
 
     def _get_profile_raw(self, token, line_user_id):
+        line_user_id = self._line_path_segment(line_user_id)
         try:
             resp = http_requests.get(
                 f'{LINE_PROFILE_URL}/{line_user_id}',
@@ -676,6 +690,7 @@ class LineApiService(models.AbstractModel):
         Content-Length 是客戶端宣稱的，不可信；串流本身也要邊讀邊算，
         兩邊任一超過上限就中止並關閉連線。
         """
+        message_id = self._line_path_segment(message_id)
         cap_bytes = self._get_content_max_bytes()
         try:
             resp = http_requests.get(
@@ -854,6 +869,7 @@ class LineApiService(models.AbstractModel):
         :return: (bool ok, int status_code, str body)。網路例外時 status_code=0，
                  body 是例外訊息字串。
         """
+        richmenu_id = self._line_path_segment(richmenu_id)
         token = self._resolve_token(access_token, channel_id, channel_secret)
         if not token:
             return False, 0, 'no_access_token'
@@ -884,6 +900,7 @@ class LineApiService(models.AbstractModel):
 
     def richmenu_set_default(self, richmenu_id, access_token=None, channel_id=None, channel_secret=None):
         """設定預設 Rich Menu"""
+        richmenu_id = self._line_path_segment(richmenu_id)
         token = self._resolve_token(access_token, channel_id, channel_secret)
         if not token:
             return False
@@ -913,6 +930,8 @@ class LineApiService(models.AbstractModel):
     def richmenu_link_to_user(self, richmenu_id, line_user_id,
                                access_token=None, channel_id=None, channel_secret=None):
         """綁定 Rich Menu 到特定用戶"""
+        richmenu_id = self._line_path_segment(richmenu_id)
+        line_user_id = self._line_path_segment(line_user_id)
         token = self._resolve_token(access_token, channel_id, channel_secret)
         if not token:
             return False
@@ -928,6 +947,7 @@ class LineApiService(models.AbstractModel):
     def richmenu_unlink_from_user(self, line_user_id,
                                    access_token=None, channel_id=None, channel_secret=None):
         """解除用戶的 Rich Menu 綁定"""
+        line_user_id = self._line_path_segment(line_user_id)
         token = self._resolve_token(access_token, channel_id, channel_secret)
         if not token:
             return False
@@ -967,6 +987,7 @@ class LineApiService(models.AbstractModel):
         :return: (bool ok, int status_code, str body)。網路例外時
                  status_code=0，body 是例外訊息字串。
         """
+        richmenu_id = self._line_path_segment(richmenu_id)
         token = self._resolve_token(access_token, channel_id, channel_secret)
         if not token:
             return False, 0, 'no_access_token'
@@ -988,6 +1009,7 @@ class LineApiService(models.AbstractModel):
     def richmenu_get_user_menu(self, line_user_id,
                                 access_token=None, channel_id=None, channel_secret=None):
         """取得用戶目前綁定的 Rich Menu ID"""
+        line_user_id = self._line_path_segment(line_user_id)
         token = self._resolve_token(access_token, channel_id, channel_secret)
         if not token:
             return None
@@ -1020,6 +1042,7 @@ class LineApiService(models.AbstractModel):
     def richmenu_update_alias(self, alias_id, richmenu_id,
                                access_token=None, channel_id=None, channel_secret=None):
         """更新 Rich Menu Alias"""
+        alias_id = self._line_path_segment(alias_id)
         token = self._resolve_token(access_token, channel_id, channel_secret)
         if not token:
             return False
@@ -1036,6 +1059,7 @@ class LineApiService(models.AbstractModel):
     def richmenu_delete_alias(self, alias_id,
                                access_token=None, channel_id=None, channel_secret=None):
         """刪除 Rich Menu Alias"""
+        alias_id = self._line_path_segment(alias_id)
         token = self._resolve_token(access_token, channel_id, channel_secret)
         if not token:
             return False
@@ -1233,6 +1257,7 @@ class LineApiService(models.AbstractModel):
     def audience_add_users(self, audience_group_id, user_ids,
                            access_token=None, channel_id=None, channel_secret=None):
         """新增用戶到 audience 群組"""
+        audience_group_id = self._line_path_segment(audience_group_id)
         token = self._resolve_token(access_token, channel_id, channel_secret)
         if not token:
             return False
@@ -1268,6 +1293,7 @@ class LineApiService(models.AbstractModel):
         :return: (bool ok, int status_code, str body)。ok 表示 LINE 已受理刪除
                  （200/202）。網路例外時 status_code=0，body 是例外訊息字串。
         """
+        audience_group_id = self._line_path_segment(audience_group_id)
         token = self._resolve_token(access_token, channel_id, channel_secret)
         if not token:
             return False, 0, 'no_access_token'

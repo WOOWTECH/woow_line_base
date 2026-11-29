@@ -6,3 +6,4 @@ from . import test_rpc_exposure
 from . import test_email_auto_bind
 from . import test_push_extensions
 from . import test_richmenu_alias
+from . import test_candidate_security
