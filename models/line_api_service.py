@@ -1256,21 +1256,28 @@ class LineApiService(models.AbstractModel):
 
     def audience_add_users(self, audience_group_id, user_ids,
                            access_token=None, channel_id=None, channel_secret=None):
-        """新增用戶到 audience 群組"""
-        audience_group_id = self._line_path_segment(audience_group_id)
+        """新增用戶到 audience 群組
+
+        URL 只放驗證過的 path segment；JSON body 的 audienceGroupId 照 LINE API
+        維持整數（audience_create 回傳的也是整數）。
+        """
+        segment = self._line_path_segment(audience_group_id)
+        if not segment.isdigit():
+            raise ValidationError('Invalid LINE audience group id')
+        group_id = int(segment)
         token = self._resolve_token(access_token, channel_id, channel_secret)
         if not token:
             return False
         audiences = [{'id': uid} for uid in user_ids]
         try:
             resp = http_requests.put(
-                f'{LINE_AUDIENCE_URL}/{audience_group_id}/updateDescription',
+                f'{LINE_AUDIENCE_URL}/{segment}/updateDescription',
                 headers=self._auth_headers(token), timeout=10)
             # LINE API uses PUT to add users
             resp2 = http_requests.put(LINE_AUDIENCE_URL,
                 headers=self._auth_headers(token),
                 json={
-                    'audienceGroupId': audience_group_id,
+                    'audienceGroupId': group_id,
                     'audiences': audiences,
                 }, timeout=30)
             return resp2.status_code == 200
