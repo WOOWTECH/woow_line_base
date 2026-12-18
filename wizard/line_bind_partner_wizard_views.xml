@@ -5,15 +5,27 @@
         <field name="model">line.bind.partner.wizard</field>
         <field name="arch" type="xml">
             <form string="綁定聯絡人">
+                <field name="line_user_id" invisible="1"/>
+                <field name="blocked_reason" invisible="1"/>
+                <field name="needs_confirm" invisible="1"/>
+                <field name="has_other_lines" invisible="1"/>
+                <field name="nothing_to_do" invisible="1"/>
                 <group>
-                    <field name="line_user_id" invisible="1"/>
+                    <field name="current_partner_id" readonly="1" invisible="not current_partner_id"/>
                     <field name="partner_id"
                            options="{'no_create': False}"
-                           placeholder="搜尋或建立聯絡人..."/>
+                           placeholder="搜尋或建立聯絡人（可以直接打員工姓名）..."/>
+                    <field name="other_line_action" widget="radio" invisible="not has_other_lines"/>
+                    <field name="confirm_rebind" invisible="not needs_confirm"/>
                 </group>
+                <div invisible="not partner_id">
+                    <label for="preview_html" class="fw-bold"/>
+                    <field name="preview_html" readonly="1" nolabel="1"/>
+                </div>
                 <footer>
-                    <button string="綁定" type="object" name="action_bind"
-                            class="btn-primary"/>
+                    <button string="確認綁定" type="object" name="action_bind"
+                            class="btn-primary"
+                            invisible="not partner_id or blocked_reason or nothing_to_do"/>
                     <button string="取消" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>

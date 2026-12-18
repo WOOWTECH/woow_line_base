@@ -8,6 +8,7 @@
         <field name="model">line.user</field>
         <field name="arch" type="xml">
             <list string="LINE 用戶">
+                <field name="picture_url" widget="image_url" options="{'size': [32, 32]}" string="頭像"/>
                 <field name="line_user_id"/>
                 <field name="display_name"/>
                 <field name="email"/>
@@ -18,6 +19,7 @@
                 <field name="notification_enabled" widget="boolean_toggle"/>
                 <field name="follow_date"/>
                 <field name="last_login"/>
+                <field name="create_date" string="第一次出現" optional="show"/>
                 <field name="push_count"/>
                 <field name="event_count"/>
             </list>
@@ -32,13 +34,17 @@
             <form string="LINE 用戶">
                 <header>
                     <button name="action_bind_partner" type="object" string="綁定聯絡人"
-                            class="btn-secondary" invisible="partner_id"/>
+                            class="btn-secondary"/>
+                    <button name="action_revert_last_bind" type="object" string="還原上一次綁定"
+                            class="btn-secondary" invisible="not bind_revertible"
+                            confirm="確定要還原上一次綁定嗎？LINE 會接回原本的聯絡人、取消封存，並刪掉那次建的 LINE 用帳號（它還沒有資料時）。"/>
                     <button name="unbind" type="object" string="解除綁定"
                             class="btn-secondary" invisible="not partner_id"
                             confirm="確定要解除與聯絡人的綁定嗎？"/>
                 </header>
                 <sheet>
 
+                    <field name="bind_revertible" invisible="1"/>
                     <div class="oe_title">
                         <label for="display_name"/>
                         <h1><field name="display_name"/></h1>
@@ -83,6 +89,21 @@
                             </group>
                         </page>
 
+                        <!-- Tab 3: 綁定紀錄（「綁定聯絡人」視窗每次做了什麼） -->
+                        <page string="綁定紀錄" name="bind_log">
+                            <field name="bind_log_ids" readonly="1">
+                                <list>
+                                    <field name="create_date" string="時間"/>
+                                    <field name="create_uid" string="操作的人"/>
+                                    <field name="previous_partner_id"/>
+                                    <field name="partner_id"/>
+                                    <field name="created_user_id"/>
+                                    <field name="archived_partner_id"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+
                         <!-- Tab 4: 設定 -->
                         <page string="設定" name="settings">
                             <group>
@@ -112,6 +133,10 @@
                 <filter name="blocked" string="已封鎖" domain="[('is_blocked', '=', True)]"/>
                 <filter name="bound" string="已綁定" domain="[('partner_id', '!=', False)]"/>
                 <filter name="unbound" string="未綁定" domain="[('partner_id', '=', False)]"/>
+                <separator/>
+                <filter name="partner_auto_created" string="還沒接上本人"
+                        domain="[('partner_auto_created', '=', True)]"
+                        help="接的是第一次點 LINE 選單或加好友時自動建的聯絡人"/>
                 <group expand="0" string="分組">
                     <filter name="group_follower" string="追蹤狀態" context="{'group_by': 'is_follower'}"/>
                     <filter name="group_channel" string="Messaging Channel" context="{'group_by': 'messaging_channel_name'}"/>

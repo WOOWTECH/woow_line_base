@@ -3,8 +3,9 @@
 # LINE 用戶身份模型 — 與 res.partner 弱關聯
 import logging
 
-from odoo import api, fields, models
-from odoo.tools import escape_psql
+from odoo import SUPERUSER_ID, _, api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools import SQL, escape_psql
 
 _logger = logging.getLogger(__name__)
 
@@ -59,9 +60,82 @@ class LineUser(models.Model):
     push_count = fields.Integer('推播次數', default=0)
     event_count = fields.Integer('事件次數', default=0)
 
+    # 「綁定聯絡人」視窗的紀錄與還原
+    bind_log_ids = fields.One2many('line.bind.log', 'line_user_id', string='綁定紀錄', readonly=True)
+    bind_revertible = fields.Boolean('可以還原上一次綁定', compute='_compute_bind_revertible')
+    partner_auto_created = fields.Boolean(
+        '還沒接上本人', compute='_compute_partner_auto_created',
+        search='_search_partner_auto_created',
+        help='現在接的聯絡人是第一次點 LINE 選單或加好友時系統自動建的（不是後台建的、也沒有後台帳號）。'
+             '員工的 LINE 通常要用「綁定聯絡人」改接到本人的聯絡人。')
+
     _sql_constraints = [
         ('line_user_id_unique', 'UNIQUE(line_user_id)', 'LINE User ID 必須唯一'),
     ]
+
+    # ------------------------------------------------------------------
+    # 自動建的聯絡人（還沒接上本人）
+    # ------------------------------------------------------------------
+
+    def _line_auto_created_query(self, ids=None):
+        """現在接的聯絡人是「LINE 流程自動建的」的 line.user id。
+
+        LINE 加好友（webhook）或第一次點選單（LIFF）時，系統在同一個交易裡建 line.user 和聯絡人，
+        建立者是匿名、入口帳號或系統本身；後台人員建的聯絡人、連著後台帳號的聯絡人都不算。
+        """
+        self.env['line.user'].flush_model(['partner_id'])
+        self.env['res.partner'].flush_model(['create_date', 'create_uid'])
+        self.env['res.users'].flush_model(['partner_id', 'share'])
+        query = SQL("""
+            SELECT l.id FROM line_user l
+              JOIN res_partner p ON p.id = l.partner_id
+              LEFT JOIN res_users creator ON creator.id = p.create_uid
+             WHERE p.create_date >= l.create_date
+               AND (p.create_uid IS NULL OR p.create_uid = %s OR creator.share)
+               AND NOT EXISTS (SELECT 1 FROM res_users u WHERE u.partner_id = p.id AND NOT u.share)""",
+                    SUPERUSER_ID)
+        if ids is not None:
+            query = SQL('%s AND l.id = ANY(%s)', query, list(ids))
+        self.env.cr.execute(query)
+        return {row[0] for row in self.env.cr.fetchall()}
+
+    def _compute_partner_auto_created(self):
+        auto = self._line_auto_created_query(self.ids) if self.ids else set()
+        for rec in self:
+            rec.partner_auto_created = rec.id in auto
+
+    def _search_partner_auto_created(self, operator, value):
+        if operator not in ('=', '!='):
+            raise UserError(_('不支援的搜尋條件'))
+        positive = (operator == '=') == bool(value)
+        return [('id', 'in' if positive else 'not in', list(self._line_auto_created_query()))]
+
+    @api.depends('bind_log_ids.state', 'partner_id')
+    def _compute_bind_revertible(self):
+        for rec in self:
+            last = rec.bind_log_ids.filtered(lambda log: log.state == 'done')[:1]
+            rec.bind_revertible = bool(last) and last.partner_id == rec.partner_id
+
+    def action_revert_last_bind(self):
+        """View 按鈕：還原上一次「綁定聯絡人」。"""
+        self.ensure_one()
+        self.check_access('write')
+        log = self.env['line.bind.log'].sudo().search(
+            [('line_user_id', '=', self.id), ('state', '=', 'done')], order='id desc', limit=1)
+        if not log:
+            raise UserError(_('沒有可以還原的綁定。'))
+        summary = log._line_revert()
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': _('已還原上一次綁定'),
+                'message': summary,
+                'type': 'success',
+                'sticky': True,
+                'next': {'type': 'ir.actions.client', 'tag': 'soft_reload'},
+            },
+        }
 
     # ------------------------------------------------------------------
     # 綁定 / 解綁
@@ -91,10 +165,15 @@ class LineUser(models.Model):
             return False
         vals = {'partner_id': partner_id, 'bound_at': fields.Datetime.now()}
         # 同步 email：partner → line.user（或反向）
+        # 員工聯絡人（連著後台帳號）不反向寫入：它的 Email 就是後台帳號的 Email
         if partner.email and not self.email:
             vals['email'] = partner.email
         elif self.email and not partner.email:
-            partner.sudo().write({'email': self.email})
+            if partner._line_is_staff_partner():
+                _logger.info('LINE %s：聯絡人 id=%s 連著後台帳號，不把 LINE 的 email 寫進聯絡人',
+                             self.line_user_id, partner.id)
+            else:
+                partner.sudo().write({'email': self.email})
         self.write(vals)
         # 同步到 mail.guest（如果 woow_odoo_livechat_line 已安裝）
         self._sync_to_mail_guest(partner_id)
@@ -118,9 +197,15 @@ class LineUser(models.Model):
     def write(self, vals):
         res = super().write(vals)
         # email 雙向同步：line.user → partner（避免遞迴）
+        # 員工聯絡人（連著後台帳號）不同步：LIFF 每次登入都會帶 LINE 的 email 進來，
+        # 寫進去就等於換掉後台帳號的 Email（「忘記密碼」的重設信會改寄到那個信箱）
         if 'email' in vals and not self.env.context.get('skip_email_sync'):
             for rec in self:
                 if rec.partner_id and rec.email != rec.partner_id.email:
+                    if rec.partner_id._line_is_staff_partner():
+                        _logger.info('LINE %s：聯絡人 id=%s 連著後台帳號，不用 LINE 的 email 覆蓋',
+                                     rec.line_user_id, rec.partner_id.id)
+                        continue
                     rec.partner_id.sudo().with_context(skip_email_sync=True).write(
                         {'email': rec.email or False})
         return res
