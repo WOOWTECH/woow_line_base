@@ -91,10 +91,15 @@ class LineUser(models.Model):
             return False
         vals = {'partner_id': partner_id, 'bound_at': fields.Datetime.now()}
         # 同步 email：partner → line.user（或反向）
+        # 員工聯絡人（連著後台帳號）不反向寫入：它的 Email 就是後台帳號的 Email
         if partner.email and not self.email:
             vals['email'] = partner.email
         elif self.email and not partner.email:
-            partner.sudo().write({'email': self.email})
+            if partner._line_is_staff_partner():
+                _logger.info('LINE %s：聯絡人 id=%s 連著後台帳號，不把 LINE 的 email 寫進聯絡人',
+                             self.line_user_id, partner.id)
+            else:
+                partner.sudo().write({'email': self.email})
         self.write(vals)
         # 同步到 mail.guest（如果 woow_odoo_livechat_line 已安裝）
         self._sync_to_mail_guest(partner_id)
@@ -118,9 +123,15 @@ class LineUser(models.Model):
     def write(self, vals):
         res = super().write(vals)
         # email 雙向同步：line.user → partner（避免遞迴）
+        # 員工聯絡人（連著後台帳號）不同步：LIFF 每次登入都會帶 LINE 的 email 進來，
+        # 寫進去就等於換掉後台帳號的 Email（「忘記密碼」的重設信會改寄到那個信箱）
         if 'email' in vals and not self.env.context.get('skip_email_sync'):
             for rec in self:
                 if rec.partner_id and rec.email != rec.partner_id.email:
+                    if rec.partner_id._line_is_staff_partner():
+                        _logger.info('LINE %s：聯絡人 id=%s 連著後台帳號，不用 LINE 的 email 覆蓋',
+                                     rec.line_user_id, rec.partner_id.id)
+                        continue
                     rec.partner_id.sudo().with_context(skip_email_sync=True).write(
                         {'email': rec.email or False})
         return res
