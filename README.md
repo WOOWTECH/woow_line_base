@@ -26,7 +26,8 @@ suite for Odoo 18 Community Edition. It provides:
    global credentials and per-channel OAuth2 tokens.
 2. A **LINE user identity model** (`line.user`) with weak association to
    `res.partner`, bidirectional email sync, and automatic partner binding.
-3. A **manual partner-binding wizard** (`line.bind.partner.wizard`).
+3. A **partner-binding wizard** (`line.bind.partner.wizard`) with a preview, one-click LINE
+   accounts for staff contacts, clean-up of auto-created contacts, a bind log and revert.
 
 The two higher-level modules build on this base:
 
@@ -609,16 +610,41 @@ The `write` method is overridden to propagate email changes to all linked
 
 ---
 
-### `line.bind.partner.wizard` (TransientModel)
+### `line.bind.partner.wizard` (TransientModel) — 「綁定聯絡人」
 
-A simple wizard for manually binding a `line.user` to a `res.partner`:
+Opened from the LINE user form. The admin picks the person's contact; the wizard first shows
+「按下確認後會做的事」 (computed from the same plan `action_bind()` executes):
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `line_user_id` | `Many2one(line.user)` | The LINE user to bind (readonly, set from context). |
-| `partner_id` | `Many2one(res.partner)` | The partner to bind to. Supports search and create. |
+| Target contact | What happens |
+|----------------|--------------|
+| already has an active portal (LINE) account | bind only, no new account |
+| only back-office (internal) accounts | bind, and create a LINE account `line-<back-office login>` on the same contact: portal group only, same company, no password (LINE login only), no invitation mail. Needs `base.group_erp_manager`. |
+| no account | bind only; LIFF creates the portal account on the first LINE login (unchanged) |
+| has a **disabled** portal account | blocked: that person is set to "no LINE login"; nothing is changed |
+| only disabled back-office accounts | blocked |
 
-Single action: `action_bind()` -- delegates to `line_user.bind_partner(partner_id)`.
+The contact the LINE user was bound to before:
+
+* auto-created by the LINE flow (`line.user.partner_auto_created`: created in the LINE flow by an
+  anonymous / portal / system user, at or after the LINE user, with no back-office account) and
+  **no data** → archived together with its portal account(s). "No data" = no stored many2one /
+  many2many field anywhere in the database points to the contact or its accounts (login logs,
+  groups, companies, settings, presence, visitor tracking, membership of group auto-subscribed
+  channels such as #general, and the bind log itself excluded), the
+  accounts created nothing, and the contact page has no comments, e-mails, activities or files;
+* auto-created but has data → kept, the preview lists what data;
+* a real contact → the admin must tick 「我確認要改接」; it is never archived.
+
+If the target contact already has another LINE user: 「兩個都留」 or 「換掉舊的」 (unbind the old one).
+
+Every run writes a `line.bind.log` record (shown on the LINE user form, tab 「綁定紀錄」, and in
+the menu LINE › LINE 綁定紀錄) and a log note on the contact (when `mail` is installed).
+「還原上一次綁定」 (`line.user.action_revert_last_bind`) puts the LINE user back on the previous
+contact, un-archives what was archived, re-binds replaced LINE users and deletes the LINE account
+that run created — only while it has no data (disabling it would block LINE login, so revert deletes).
+
+The list filter 「還沒接上本人」 shows LINE users still bound to an auto-created contact.
+LIFF login rules are unchanged: LIFF itself still never creates an account for a back-office-only contact.
 
 ---
 
@@ -636,6 +662,8 @@ Single action: `action_bind()` -- delegates to `line_user.bind_partner(partner_i
 |-------|-------|------|-------|--------|--------|
 | `line.user` | `group_line_manager` | Yes | Yes | Yes | Yes |
 | `line.bind.partner.wizard` | `group_line_manager` | Yes | Yes | Yes | Yes |
+| `line.bind.log` | `group_line_manager` | Yes | No | No | No |
+| `line.bind.log` | `base.group_system` | Yes | Yes | Yes | Yes |
 
 ### Webhook Verification
 

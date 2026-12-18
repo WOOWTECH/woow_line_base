@@ -6,4 +6,6 @@
               groups="woow_line_base.group_line_manager"/>
     <menuitem id="menu_line_users" name="LINE 用戶"
               parent="menu_line_root" action="action_line_user" sequence="10"/>
+    <menuitem id="menu_line_bind_log" name="LINE 綁定紀錄"
+              parent="menu_line_root" action="action_line_bind_log" sequence="80"/>
 </odoo>

@@ -2,3 +2,4 @@
 from . import line_api_service
 from . import line_user
 from . import res_partner
+from . import line_bind_log

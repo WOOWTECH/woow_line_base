@@ -9,3 +9,4 @@ from . import test_richmenu_alias
 from . import test_candidate_security
 from . import test_audience_group_id
 from . import test_staff_contact_guard
+from . import test_one_click_bind
