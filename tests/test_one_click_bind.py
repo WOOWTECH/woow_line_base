@@ -24,9 +24,6 @@ class TestOneClickBind(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        # 這裡檢查的是 zh_TW 站的管理員看到的文字（原文是英文，中文在 i18n/zh_TW.po）
-        cls.env['res.lang']._activate_lang('zh_TW')
-        cls.env = cls.env(context=dict(cls.env.context, lang='zh_TW'))
         cls.portal_group = cls.env.ref('base.group_portal')
         cls.admin = new_test_user(
             cls.env, login='bind-admin', name='Bind Admin',

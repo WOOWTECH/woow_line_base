@@ -2,15 +2,15 @@
 # woow_line_base/__manifest__.py
 {
     'name': 'WOOW LINE Base',
-    'version': '18.0.3.4.1',
+    'version': '18.0.3.4.0',
     'category': 'Marketing',
-    'summary': 'LINE foundation layer: unified API client and user identity',
+    'summary': 'LINE 基礎層：統一 API 客戶端、用戶身份',
     'description': """
         WOOW LINE Base
         ===============
-        Foundation module for LINE platform integration. It provides:
-        - A unified LINE Messaging API client (global and per-channel credentials)
-        - A LINE user identity model (line.user), loosely linked to contacts
+        LINE 平台整合基礎模組，提供：
+        - 統一 LINE Messaging API 客戶端（支援全域 + per-channel 金鑰）
+        - LINE 用戶身份模型（line.user）與聯絡人弱關聯
     """,
     'author': 'WOOWTECH',
     'website': 'https://woowtech.io',
