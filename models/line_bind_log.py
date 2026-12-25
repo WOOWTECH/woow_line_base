@@ -136,81 +136,71 @@ def line_reference_counts(env, partners, users, skip_line_users=None):
     return dict(counts)
 
 
-def line_join(env, items):
-    """把幾個名稱連成一句：中文用「、」，英文用「, 」（分隔符號跟著譯文走）。"""
-    text = ''
-    for item in items:
-        text = env._('%(list)s, %(item)s', list=text, item=item) if text else item
-    return text
-
-
 def line_reference_text(env, counts):
-    """{模型: 筆數} → 「訊息 3 筆、討論頻道成員 1 筆」（英文 'Message (3), Channel Member (1)'）"""
+    """{模型: 筆數} → 「訊息 3 筆、討論頻道成員 1 筆」"""
     if not counts:
         return ''
     IrModel = env['ir.model'].sudo()
     parts = []
     for model_name, count in sorted(counts.items(), key=lambda item: (-item[1], item[0])):
         label = IrModel._get(model_name).name or model_name
-        parts.append(env._('%(label)s (%(count)s)', label=label, count=count))
-    return line_join(env, parts)
+        parts.append(env._('%(label)s %(count)s 筆', label=label, count=count))
+    return '、'.join(parts)
 
 
 class LineBindLog(models.Model):
     """「綁定聯絡人」視窗的一次操作。還原時照這筆紀錄逐項退回。"""
     _name = 'line.bind.log'
-    _description = 'LINE Binding Log'
+    _description = 'LINE 綁定紀錄'
     _order = 'id desc'
     _rec_name = 'line_user_id'
 
-    line_user_id = fields.Many2one('line.user', string='LINE User', required=True,
+    line_user_id = fields.Many2one('line.user', string='LINE 用戶', required=True,
                                    ondelete='cascade', index=True, readonly=True)
-    partner_id = fields.Many2one('res.partner', string='Bound Contact', ondelete='set null', readonly=True)
-    previous_partner_id = fields.Many2one('res.partner', string='Previous Contact', ondelete='set null',
+    partner_id = fields.Many2one('res.partner', string='接到的聯絡人', ondelete='set null', readonly=True)
+    previous_partner_id = fields.Many2one('res.partner', string='原本接的聯絡人', ondelete='set null',
                                           readonly=True)
-    previous_bound_at = fields.Datetime('Previous Binding Time', readonly=True)
-    previous_email = fields.Char('Previous LINE Email', readonly=True)
-    created_user_id = fields.Many2one('res.users', string='Created LINE Account', ondelete='set null',
+    previous_bound_at = fields.Datetime('原本的綁定時間', readonly=True)
+    previous_email = fields.Char('原本的 LINE Email', readonly=True)
+    created_user_id = fields.Many2one('res.users', string='建立的 LINE 用帳號', ondelete='set null',
                                       readonly=True)
-    archived_partner_id = fields.Many2one('res.partner', string='Archived Contact', ondelete='set null',
+    archived_partner_id = fields.Many2one('res.partner', string='收掉的聯絡人', ondelete='set null',
                                           readonly=True)
     # 收掉的帳號都已封存：讀的時候要包含封存的，否則看起來是空的、還原時也找不到
     archived_user_ids = fields.Many2many('res.users', 'line_bind_log_archived_user_rel', 'log_id', 'user_id',
-                                         string='Archived Accounts', readonly=True, context={'active_test': False})
+                                         string='收掉的帳號', readonly=True, context={'active_test': False})
     released_line_user_ids = fields.Many2many('line.user', 'line_bind_log_released_line_rel', 'log_id',
-                                              'line_user_id', string='Replaced LINE Users', readonly=True)
-    summary = fields.Text('What Was Done', readonly=True)
-    state = fields.Selection([('done', 'Done'), ('reverted', 'Reverted')], string='Status',
+                                              'line_user_id', string='換掉的舊 LINE', readonly=True)
+    summary = fields.Text('做了什麼', readonly=True)
+    state = fields.Selection([('done', '已完成'), ('reverted', '已還原')], string='狀態',
                              default='done', required=True, readonly=True)
-    reverted_at = fields.Datetime('Reverted On', readonly=True)
-    reverted_uid = fields.Many2one('res.users', string='Reverted By', readonly=True)
-    revert_summary = fields.Text('What Was Reverted', readonly=True)
+    reverted_at = fields.Datetime('還原時間', readonly=True)
+    reverted_uid = fields.Many2one('res.users', string='還原的人', readonly=True)
+    revert_summary = fields.Text('還原了什麼', readonly=True)
 
     def _line_revert(self):
         """「還原上一次綁定」：LINE 接回原本的聯絡人、取消封存、接回換掉的舊 LINE、
         刪掉這次建的 LINE 用帳號（只在它還沒有任何資料時；停用會擋住 LINE 登入，所以用刪除）。"""
         self.ensure_one()
         if self.state != 'done':
-            raise UserError(_('This binding has already been reverted.'))
+            raise UserError(_('這筆綁定已經還原過了。'))
         line_user = self.line_user_id.sudo()
         if line_user.partner_id != self.partner_id:
-            raise UserError(_('LINE user "%(line)s" has been bound again since then (now bound to "%(now)s"), so '
-                              'this binding cannot be reverted.',
+            raise UserError(_('LINE「%(line)s」之後又改接過（現在接的是「%(now)s」），不能還原這一次綁定。',
                               line=line_user.display_name or line_user.line_user_id,
-                              now=line_user.partner_id.display_name or _('no contact')))
+                              now=line_user.partner_id.display_name or _('沒有聯絡人')))
         created = self.created_user_id.sudo().with_context(active_test=False).exists()
         if created and not self.env.user.has_group('base.group_erp_manager'):
-            raise UserError(_('This binding created a LINE account, and reverting deletes it. Only a user with the '
-                              '"Access Rights" administration permission can revert it.'))
+            raise UserError(_('這次綁定建了 LINE 用帳號，還原時要刪掉它；需要「存取權限」管理權限的人才能還原。'))
         notes = []
         archived_users = self.sudo().with_context(active_test=False).archived_user_ids
         archived_partner = self.archived_partner_id.sudo().with_context(active_test=False)
         if archived_partner:
             archived_partner.write({'active': True})
-            notes.append(_('Contact "%s" unarchived', archived_partner.display_name))
+            notes.append(_('聯絡人「%s」取消封存', archived_partner.display_name))
         if archived_users:
             archived_users.write({'active': True})
-            notes.append(_('Accounts unarchived: %s', line_join(self.env, archived_users.mapped('login'))))
+            notes.append(_('帳號 %s 取消封存', '、'.join(archived_users.mapped('login'))))
         previous = self.previous_partner_id.sudo().with_context(active_test=False)
         line_user.with_context(skip_email_sync=True).write({
             'partner_id': previous.id or False,
@@ -218,37 +208,34 @@ class LineBindLog(models.Model):
             'email': self.previous_email or False,
         })
         line_user._sync_to_mail_guest(previous.id or False)
-        line_name = line_user.display_name or line_user.line_user_id
-        notes.append(_('LINE user "%(line)s" bound back to "%(partner)s"',
-                       line=line_name, partner=previous.display_name) if previous
-                     else _('LINE user "%s" is back to having no contact', line_name))
+        notes.append(_('LINE「%(line)s」接回「%(partner)s」', line=line_user.display_name or line_user.line_user_id,
+                       partner=previous.display_name) if previous
+                     else _('LINE「%s」回到沒有接聯絡人', line_user.display_name or line_user.line_user_id))
         for other in self.released_line_user_ids.sudo():
             if not other.partner_id and self.partner_id:
                 other.bind_partner(self.partner_id.id)
-                notes.append(_('Previous LINE user "%s" bound again', other.display_name or other.line_user_id))
+                notes.append(_('舊的 LINE「%s」接回來', other.display_name or other.line_user_id))
         if created:
             refs = line_reference_counts(self.env, self.env['res.partner'], created)
             if refs:
-                notes.append(_('LINE account %(login)s already has data (%(refs)s) and was not deleted',
+                notes.append(_('LINE 用帳號 %(login)s 已經有資料（%(refs)s），沒有刪除',
                                login=created.login, refs=line_reference_text(self.env, refs)))
             else:
                 login = created.login
                 try:
                     with self.env.cr.savepoint():
                         created.unlink()
-                    notes.append(_('Deleted the LINE account %s created by this binding', login))
+                    notes.append(_('刪掉這次建的 LINE 用帳號 %s', login))
                 except Exception:  # noqa: BLE001 — 刪不掉就留著，寫進紀錄讓管理員處理
-                    _logger.exception('LINE bind revert: failed to delete account %s', login)
-                    notes.append(_('LINE account %s could not be deleted (other records are linked to it) and was '
-                                   'kept', login))
+                    _logger.exception('LINE 綁定還原：刪除帳號 %s 失敗', login)
+                    notes.append(_('LINE 用帳號 %s 刪不掉（有其他紀錄連著），留著沒刪', login))
         summary = '\n'.join(notes)
         self.write({'state': 'reverted', 'reverted_at': fields.Datetime.now(),
                     'reverted_uid': self.env.uid, 'revert_summary': summary})
         body = Markup('<p>%s</p><ul>%s</ul>') % (
-            _('LINE binding reverted (the binding made on %s):', fields.Datetime.to_string(self.create_date)),
+            _('LINE 綁定已還原（還原 %s 的那次綁定）：', fields.Datetime.to_string(self.create_date)),
             Markup('').join(Markup('<li>%s</li>') % note for note in notes))
         for partner in (self.partner_id | previous).sudo():
             partner._line_log_note(body)
-        _logger.info('LINE bind reverted log=%s line=%s: %s', self.id, line_user.line_user_id,
-                     summary.replace('\n', '; '))
+        _logger.info('LINE 綁定還原 log=%s line=%s：%s', self.id, line_user.line_user_id, summary.replace('\n', '；'))
         return summary

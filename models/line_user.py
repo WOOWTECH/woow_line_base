@@ -17,61 +17,60 @@ class LineUser(models.Model):
     與 res.partner 是弱關聯（optional Many2one, ondelete='set null'）。
     """
     _name = 'line.user'
-    _description = 'LINE User'
+    _description = 'LINE 用戶'
     _rec_name = 'display_name'
     _order = 'last_login desc, create_date desc'
 
     # LINE Profile
     line_user_id = fields.Char('LINE User ID', required=True, index=True)
-    display_name = fields.Char('Display Name')
-    picture_url = fields.Char('Picture URL')
-    status_message = fields.Char('Status Message')
+    display_name = fields.Char('顯示名稱')
+    picture_url = fields.Char('頭像網址')
+    status_message = fields.Char('狀態訊息')
     email = fields.Char('Email')
 
     # Messaging Channel 來源
     messaging_channel_id = fields.Char(
         'Messaging Channel ID', index=True,
-        help='Channel ID of the LINE Messaging API channel this user comes from')
+        help='此用戶來自的 LINE Messaging API Channel ID')
     messaging_channel_name = fields.Char(
         'Messaging Channel',
-        help='Display name of the Messaging API channel')
+        help='Messaging API Channel 的顯示名稱')
 
     # 弱關聯 Partner
-    partner_id = fields.Many2one('res.partner', string='Contact',
+    partner_id = fields.Many2one('res.partner', string='聯絡人',
         ondelete='set null', index=True)
 
     # 狀態
-    is_follower = fields.Boolean('Following', default=True)
-    is_blocked = fields.Boolean('Blocked', default=False)
-    notification_enabled = fields.Boolean('Notifications Enabled', default=True)
+    is_follower = fields.Boolean('追蹤中', default=True)
+    is_blocked = fields.Boolean('已封鎖', default=False)
+    notification_enabled = fields.Boolean('啟用通知', default=True)
 
     # 時間
-    follow_date = fields.Datetime('Followed On')
-    unfollow_date = fields.Datetime('Unfollowed On')
-    last_login = fields.Datetime('Last Login')
-    bound_at = fields.Datetime('Bound On')
+    follow_date = fields.Datetime('追蹤時間')
+    unfollow_date = fields.Datetime('取消追蹤時間')
+    last_login = fields.Datetime('最後登入')
+    bound_at = fields.Datetime('綁定時間')
 
     # 偏好
     preferred_lang = fields.Selection([
-        ('zh_TW', 'Traditional Chinese'), ('en_US', 'English'), ('ja_JP', 'Japanese'),
-    ], string='Preferred Language', default='zh_TW')
+        ('zh_TW', '繁體中文'), ('en_US', 'English'), ('ja_JP', '日本語'),
+    ], string='偏好語言', default='zh_TW')
 
     # 統計
-    push_count = fields.Integer('Push Count', default=0)
-    event_count = fields.Integer('Event Count', default=0)
+    push_count = fields.Integer('推播次數', default=0)
+    event_count = fields.Integer('事件次數', default=0)
 
     # 「綁定聯絡人」視窗的紀錄與還原
-    bind_log_ids = fields.One2many('line.bind.log', 'line_user_id', string='Binding History', readonly=True)
-    bind_revertible = fields.Boolean('Last Binding Can Be Reverted', compute='_compute_bind_revertible')
+    bind_log_ids = fields.One2many('line.bind.log', 'line_user_id', string='綁定紀錄', readonly=True)
+    bind_revertible = fields.Boolean('可以還原上一次綁定', compute='_compute_bind_revertible')
     partner_auto_created = fields.Boolean(
-        'Not Bound to the Real Person Yet', compute='_compute_partner_auto_created',
+        '還沒接上本人', compute='_compute_partner_auto_created',
         search='_search_partner_auto_created',
-        help='The current contact was created automatically when this person first tapped the LINE menu or added the '
-             'account as a friend (it was not created in the back office and has no back-office account). '
-             'For an employee, use "Bind Contact" to bind the LINE user to the real contact.')
+        help='現在接的聯絡人是第一次點 LINE 選單或加好友時系統自動建的（不是後台建的、也沒有後台帳號）。'
+             '員工的 LINE 通常要用「綁定聯絡人」改接到本人的聯絡人。')
 
     _sql_constraints = [
-        ('line_user_id_unique', 'UNIQUE(line_user_id)', 'The LINE User ID must be unique'),
+        ('line_user_id_unique', 'UNIQUE(line_user_id)', 'LINE User ID 必須唯一'),
     ]
 
     # ------------------------------------------------------------------
@@ -107,7 +106,7 @@ class LineUser(models.Model):
 
     def _search_partner_auto_created(self, operator, value):
         if operator not in ('=', '!='):
-            raise UserError(_('Unsupported search condition'))
+            raise UserError(_('不支援的搜尋條件'))
         positive = (operator == '=') == bool(value)
         return [('id', 'in' if positive else 'not in', list(self._line_auto_created_query()))]
 
@@ -124,13 +123,13 @@ class LineUser(models.Model):
         log = self.env['line.bind.log'].sudo().search(
             [('line_user_id', '=', self.id), ('state', '=', 'done')], order='id desc', limit=1)
         if not log:
-            raise UserError(_('There is no binding to revert.'))
+            raise UserError(_('沒有可以還原的綁定。'))
         summary = log._line_revert()
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
-                'title': _('Last binding reverted'),
+                'title': _('已還原上一次綁定'),
                 'message': summary,
                 'type': 'success',
                 'sticky': True,
@@ -151,7 +150,7 @@ class LineUser(models.Model):
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
-            'name': _('Bind Contact'),
+            'name': '綁定聯絡人',
             'res_model': 'line.bind.partner.wizard',
             'view_mode': 'form',
             'target': 'new',
@@ -171,14 +170,14 @@ class LineUser(models.Model):
             vals['email'] = partner.email
         elif self.email and not partner.email:
             if partner._line_is_staff_partner():
-                _logger.info('LINE %s: contact id=%s has a back-office account, not writing the LINE email to the contact',
+                _logger.info('LINE %s：聯絡人 id=%s 連著後台帳號，不把 LINE 的 email 寫進聯絡人',
                              self.line_user_id, partner.id)
             else:
                 partner.sudo().write({'email': self.email})
         self.write(vals)
         # 同步到 mail.guest（如果 woow_odoo_livechat_line 已安裝）
         self._sync_to_mail_guest(partner_id)
-        _logger.info('LINE %s bound to partner %s', self.line_user_id, partner.name)
+        _logger.info('LINE %s 綁定 partner %s', self.line_user_id, partner.name)
         return True
 
     def _sync_to_mail_guest(self, partner_id):
@@ -204,7 +203,7 @@ class LineUser(models.Model):
             for rec in self:
                 if rec.partner_id and rec.email != rec.partner_id.email:
                     if rec.partner_id._line_is_staff_partner():
-                        _logger.info('LINE %s: contact id=%s has a back-office account, not overwriting its email with the LINE email',
+                        _logger.info('LINE %s：聯絡人 id=%s 連著後台帳號，不用 LINE 的 email 覆蓋',
                                      rec.line_user_id, rec.partner_id.id)
                         continue
                     rec.partner_id.sudo().with_context(skip_email_sync=True).write(
@@ -244,7 +243,7 @@ class LineUser(models.Model):
         # 不分大小寫的精確比對（escape_psql 讓 % 與 _ 不被當成萬用字元）
         if line_user.email and Partner.search_count(
                 [('email', '=ilike', escape_psql(line_user.email.strip()))], limit=1):
-            _logger.info('LINE: email of %s matches an existing contact, mailbox ownership must be confirmed before binding',
+            _logger.info('LINE: %s 的 email 對應到既有聯絡人，需確認信箱擁有權才綁定',
                          line_user.line_user_id)
             return
         name = line_user.display_name or ('LINE ' + line_user.line_user_id[:8])
@@ -258,7 +257,7 @@ class LineUser(models.Model):
         if lang:
             vals['lang'] = lang
         partner = Partner.create(vals)
-        _logger.info('LINE: automatically created partner %s (id=%s) for %s',
+        _logger.info('LINE: 自動建立 partner %s (id=%s) for %s',
                      partner.name, partner.id, line_user.line_user_id)
         line_user.bind_partner(partner.id)
 
@@ -297,7 +296,7 @@ class LineUser(models.Model):
             partner.write({'lang': lang})
             fixed += 1
         if fixed:
-            _logger.info('LINE: language of %d LINE contact(s) changed from en_US back to their LINE preferred language', fixed)
+            _logger.info('LINE: %d 位 LINE 聯絡人的語言由 en_US 改回 LINE 偏好語言', fixed)
         return fixed
 
     # ------------------------------------------------------------------
