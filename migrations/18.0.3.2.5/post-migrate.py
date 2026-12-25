@@ -15,4 +15,4 @@ _logger = logging.getLogger(__name__)
 def migrate(cr, version):
     env = api.Environment(cr, SUPERUSER_ID, {})
     fixed = env['line.user'].action_fix_partner_languages()
-    _logger.info('woow_line_base 18.0.3.2.5：更正 %d 位 LINE 聯絡人的語言', fixed)
+    _logger.info('woow_line_base 18.0.3.2.5: corrected the language of %d LINE contact(s)', fixed)

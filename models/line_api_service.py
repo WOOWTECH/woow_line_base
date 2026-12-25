@@ -61,7 +61,7 @@ class LineApiService(models.AbstractModel):
     2. Per-channel 模式（傳入 channel_id + channel_secret）→ OAuth2 token cache
     """
     _name = 'line.api.service'
-    _description = '統一 LINE API 客戶端'
+    _description = 'LINE API Client'
 
     # 同一個公開 Channel ID 的歷史設定應極少；超過此界線不做憑證比對，
     # 避免稽核功能把異常資料集變成大量 secret/token 的記憶體處理。
@@ -139,11 +139,11 @@ class LineApiService(models.AbstractModel):
                     'token': token,
                     'expires_at': now + expires_in,
                 }
-                _logger.info('LINE OAuth token 取得成功: channel=%s', channel_id)
+                _logger.info('LINE OAuth token obtained: channel=%s', channel_id)
                 return token
-            _logger.warning('LINE OAuth token 取得失敗: status=%s', resp.status_code)
+            _logger.warning('Failed to obtain LINE OAuth token: status=%s', resp.status_code)
         except http_requests.RequestException:
-            _logger.exception('LINE OAuth token 網路錯誤')
+            _logger.exception('LINE OAuth token network error')
         return None
 
     def _resolve_token(self, access_token=None, channel_id=None, channel_secret=None):
@@ -171,7 +171,7 @@ class LineApiService(models.AbstractModel):
         """
         channel_id = login_channel_id or self._get_config('woow_line_base.login_channel_id')
         if not channel_id:
-            _logger.error('LINE Login Channel ID 未設定')
+            _logger.error('LINE Login Channel ID is not configured')
             return None
 
         try:
@@ -183,9 +183,9 @@ class LineApiService(models.AbstractModel):
                 return resp.json()
             # The provider response may contain the submitted token or other
             # identifying data. Keep only the status in application logs.
-            _logger.warning('ID Token 驗證失敗: status=%s', resp.status_code)
+            _logger.warning('ID token verification failed: status=%s', resp.status_code)
         except http_requests.RequestException:
-            _logger.exception('ID Token 驗證網路錯誤')
+            _logger.exception('ID token verification network error')
         return None
 
     def verify_access_token(self, access_token):
@@ -203,21 +203,21 @@ class LineApiService(models.AbstractModel):
                 timeout=10,
             )
             if verify_resp.status_code != 200:
-                _logger.warning('Access Token 驗證失敗: %s', verify_resp.status_code)
+                _logger.warning('Access token verification failed: %s', verify_resp.status_code)
                 return None
 
             expected_client_id = self._get_config('woow_line_base.login_channel_id')
             if not expected_client_id:
                 # fail closed：本站沒設定 login channel id 就不可能比對，
                 # 不能因此放行任何 LINE Login channel 簽發的 token
-                _logger.error('login_channel_id 未設定，拒絕驗證 access token（fail closed）')
+                _logger.error('login_channel_id is not configured, refusing to verify the access token (fail closed)')
                 return None
             verify_data = verify_resp.json()
             if verify_data.get('client_id') != expected_client_id:
                 # 沒比對 client_id = 接受任何 LINE Login channel 簽發的 token
                 # （audience confusion，攻擊者可用自己的 channel 換取本站 portal 登入）
                 _logger.warning(
-                    'Access Token client_id 不符，拒絕: got=%s expected=%s',
+                    'Access token client_id mismatch, rejected: got=%s expected=%s',
                     verify_data.get('client_id'), expected_client_id,
                 )
                 return None
@@ -239,7 +239,7 @@ class LineApiService(models.AbstractModel):
         except http_requests.RequestException as exc:
             # requests exceptions can include the URL, which carries the
             # access token in the query string for this endpoint.
-            _logger.warning('Access Token 驗證網路錯誤: %s', type(exc).__name__)
+            _logger.warning('Access token verification network error: %s', type(exc).__name__)
         return None
 
     # ------------------------------------------------------------------
@@ -250,7 +250,7 @@ class LineApiService(models.AbstractModel):
         """驗證 LINE Webhook X-Line-Signature（HMAC-SHA256）"""
         secret = channel_secret or self._get_global_channel_secret()
         if not secret:
-            _logger.error('Channel Secret 未設定')
+            _logger.error('Channel secret is not configured')
             return False
         try:
             digest = hmac.new(
@@ -259,7 +259,7 @@ class LineApiService(models.AbstractModel):
             expected = base64.b64encode(digest).decode('utf-8')
             return hmac.compare_digest(expected, signature_header or '')
         except Exception:
-            _logger.exception('Webhook 簽章驗證錯誤')
+            _logger.exception('Webhook signature verification error')
             return False
 
     # ------------------------------------------------------------------
@@ -294,10 +294,10 @@ class LineApiService(models.AbstractModel):
             )
             if resp.status_code == 200:
                 return resp.json(), resp.status_code
-            _logger.warning('Profile 取得失敗: %s', resp.status_code)
+            _logger.warning('Failed to get profile: %s', resp.status_code)
             return {}, resp.status_code
         except http_requests.RequestException:
-            _logger.exception('Profile 網路錯誤')
+            _logger.exception('Profile network error')
             return {}, 0
 
     # ------------------------------------------------------------------
@@ -440,7 +440,7 @@ class LineApiService(models.AbstractModel):
                     })
                 PushLog.create(vals)
         except Exception:
-            _logger.exception('LINE push 日誌寫入失敗（發送結果不受影響）')
+            _logger.exception('Failed to write the LINE push log (the push result is not affected)')
 
     def _increment_low_level_push_count(self, line_uid):
         """LIFF logging installed 時，成功的低階 logical push 才計一次。"""
@@ -494,7 +494,7 @@ class LineApiService(models.AbstractModel):
         """
         token = self._resolve_token(None, channel_id, channel_secret)
         if not token:
-            _logger.error('無法取得 Access Token，推播中止')
+            _logger.error('Could not get an access token, push aborted')
             for lu in line_users:
                 if not (lu.is_blocked or not lu.notification_enabled or not lu.is_follower):
                     self._record_push_result(
@@ -565,7 +565,7 @@ class LineApiService(models.AbstractModel):
                 json={'to': line_uid, 'messages': messages}, timeout=10)
             return resp.status_code == 200, resp.status_code, resp.text
         except http_requests.RequestException as e:
-            _logger.exception('推播網路錯誤: %s', line_uid)
+            _logger.exception('Push network error: %s', line_uid)
             return False, 0, str(e)
 
     def multicast_ex(self, line_user_ids_list, messages, channel_id=None, channel_secret=None):
@@ -589,10 +589,10 @@ class LineApiService(models.AbstractModel):
                     headers=self._auth_headers(token),
                     json={'to': batch, 'messages': messages}, timeout=10)
                 if resp.status_code != 200:
-                    _logger.warning('multicast 失敗: %s %s', resp.status_code, resp.text[:500])
+                    _logger.warning('multicast failed: %s %s', resp.status_code, resp.text[:500])
                     return False, resp.status_code, resp.text
             except http_requests.RequestException as e:
-                _logger.exception('multicast 網路錯誤')
+                _logger.exception('multicast network error')
                 return False, 0, str(e)
         return True, 200, ''
 
@@ -619,7 +619,7 @@ class LineApiService(models.AbstractModel):
                 json={'messages': messages}, timeout=10)
             return resp.status_code == 200, resp.status_code, resp.text
         except http_requests.RequestException as e:
-            _logger.exception('broadcast 網路錯誤')
+            _logger.exception('broadcast network error')
             return False, 0, str(e)
 
     def broadcast(self, messages, channel_id=None, channel_secret=None):
@@ -649,7 +649,7 @@ class LineApiService(models.AbstractModel):
                 json={'replyToken': reply_token, 'messages': messages}, timeout=10)
             return resp.status_code == 200, resp.status_code
         except http_requests.RequestException:
-            _logger.exception('reply 網路錯誤')
+            _logger.exception('reply network error')
             return False, 0
 
     # ------------------------------------------------------------------
@@ -700,11 +700,11 @@ class LineApiService(models.AbstractModel):
                 stream=True,
             )
         except http_requests.RequestException:
-            _logger.exception('媒體下載網路錯誤')
+            _logger.exception('Media download network error')
             return None, None, 0
 
         if resp.status_code != 200:
-            _logger.warning('媒體下載失敗: %s', resp.status_code)
+            _logger.warning('Media download failed: %s', resp.status_code)
             status_code = resp.status_code
             resp.close()
             return None, None, status_code
@@ -717,7 +717,7 @@ class LineApiService(models.AbstractModel):
                 declared_over_cap = False
             if declared_over_cap:
                 _logger.warning(
-                    '媒體下載拒絕：宣告大小超過上限 (message_id=%s, declared_bytes=%s)',
+                    'Media download refused: declared size is over the limit (message_id=%s, declared_bytes=%s)',
                     message_id, declared_length)
                 resp.close()
                 return None, None, resp.status_code
@@ -732,7 +732,7 @@ class LineApiService(models.AbstractModel):
                 total += len(chunk)
                 if total > cap_bytes:
                     _logger.warning(
-                        '媒體下載拒絕：串流大小超過上限 (message_id=%s, pulled_bytes=%s)',
+                        'Media download refused: streamed size is over the limit (message_id=%s, pulled_bytes=%s)',
                         message_id, total)
                     return None, None, resp.status_code
                 chunks.append(chunk)
@@ -740,6 +740,33 @@ class LineApiService(models.AbstractModel):
             resp.close()
 
         return b''.join(chunks), content_type, resp.status_code
+
+    # ------------------------------------------------------------------
+    # 送到 LINE 的文字用什麼語言
+    # ------------------------------------------------------------------
+
+    def _line_message_lang(self, partner=None):
+        """送出 Odoo 的文字（LINE 訊息、沒有登入者的流程）該用的語言。整個模組只有這一條規則：
+
+        1. context 的 line_message_lang（呼叫端已經知道收件人語言時指定）；
+        2. 收件人聯絡人的語言；
+        3. 公司聯絡人的語言（英文除外：多半只是建庫時的預設值，不是有意的選擇）；
+        4. 繁體中文（有啟用的話；改成英文原文以前，這些文字一律是中文）；
+        5. 公司聯絡人的語言，再來才是英文。
+
+        不看 env.lang：webhook、排程的環境多半是 en_US，在 Odoo 裡回覆客人的員工的介面語言
+        也不是客人的語言。只回傳這個資料庫已啟用的語言。
+        """
+        active_lang = self.env['line.user']._active_lang
+        company_lang = active_lang(self.env.company.sudo().partner_id.lang)
+        return (
+            active_lang(self.env.context.get('line_message_lang'))
+            or (partner and active_lang(partner.sudo().lang))
+            or (company_lang and not company_lang.startswith('en') and company_lang)
+            or active_lang('zh_TW')
+            or company_lang
+            or 'en_US'
+        )
 
     # ------------------------------------------------------------------
     # 公開：Message Builder
@@ -770,7 +797,8 @@ class LineApiService(models.AbstractModel):
         }
 
     def build_file_message(self, filename, file_url, file_size=None):
-        """用 Flex Message kilo bubble 模擬檔案卡片"""
+        """用 Flex Message kilo bubble 模擬檔案卡片（文字語言見 _line_message_lang）"""
+        env = self.with_context(lang=self._line_message_lang()).env
         ext = filename.rsplit('.', 1)[-1].upper() if '.' in filename else 'FILE'
         size_text = ''
         if file_size:
@@ -792,7 +820,7 @@ class LineApiService(models.AbstractModel):
 
         return {
             'type': 'flex',
-            'altText': f'[檔案] {filename}',
+            'altText': env._('[File] %s', filename),
             'contents': {
                 'type': 'bubble',
                 'size': 'kilo',
@@ -812,7 +840,7 @@ class LineApiService(models.AbstractModel):
                          'justifyContent': 'center',
                          'contents': body_contents},
                     ],
-                    'action': {'type': 'uri', 'label': '下載', 'uri': file_url},
+                    'action': {'type': 'uri', 'label': env._('Download'), 'uri': file_url},
                 },
             },
         }
@@ -840,10 +868,10 @@ class LineApiService(models.AbstractModel):
                 headers=self._auth_headers(token), json=menu_data, timeout=10)
             if resp.status_code == 200:
                 return resp.json().get('richMenuId'), resp.status_code, resp.text
-            _logger.warning('Rich Menu 建立失敗: %s %s', resp.status_code, resp.text)
+            _logger.warning('Failed to create rich menu: %s %s', resp.status_code, resp.text)
             return None, resp.status_code, resp.text
         except http_requests.RequestException as e:
-            _logger.exception('Rich Menu 建立網路錯誤')
+            _logger.exception('Rich menu creation network error')
             return None, 0, str(e)
 
     def richmenu_create(self, menu_data, access_token=None, channel_id=None, channel_secret=None):
@@ -884,7 +912,7 @@ class LineApiService(models.AbstractModel):
             )
             return resp.status_code == 200, resp.status_code, resp.text
         except http_requests.RequestException as e:
-            _logger.exception('Rich Menu 圖片上傳網路錯誤')
+            _logger.exception('Rich menu image upload network error')
             return False, 0, str(e)
 
     def richmenu_upload_image(self, richmenu_id, image_data, content_type='image/png',
@@ -910,7 +938,7 @@ class LineApiService(models.AbstractModel):
                 headers=self._auth_headers(token), timeout=10)
             return resp.status_code == 200
         except http_requests.RequestException:
-            _logger.exception('Rich Menu 設定預設失敗')
+            _logger.exception('Failed to set the default rich menu')
         return False
 
     def richmenu_clear_default(self, access_token=None, channel_id=None, channel_secret=None):
@@ -924,7 +952,7 @@ class LineApiService(models.AbstractModel):
                 headers=self._auth_headers(token), timeout=10)
             return resp.status_code == 200
         except http_requests.RequestException:
-            _logger.exception('Rich Menu 取消預設失敗')
+            _logger.exception('Failed to clear the default rich menu')
         return False
 
     def richmenu_link_to_user(self, richmenu_id, line_user_id,
@@ -941,7 +969,7 @@ class LineApiService(models.AbstractModel):
                 headers=self._auth_headers(token), timeout=10)
             return resp.status_code == 200
         except http_requests.RequestException:
-            _logger.exception('Rich Menu 綁定用戶失敗')
+            _logger.exception('Failed to link the rich menu to the user')
         return False
 
     def richmenu_unlink_from_user(self, line_user_id,
@@ -957,7 +985,7 @@ class LineApiService(models.AbstractModel):
                 headers=self._auth_headers(token), timeout=10)
             return resp.status_code == 200
         except http_requests.RequestException:
-            _logger.exception('Rich Menu 解除綁定失敗')
+            _logger.exception('Failed to unlink the rich menu')
         return False
 
     def richmenu_link_to_users(self, richmenu_id, line_user_ids,
@@ -974,7 +1002,7 @@ class LineApiService(models.AbstractModel):
                 timeout=10)
             return resp.status_code == 202
         except http_requests.RequestException:
-            _logger.exception('Rich Menu 批次綁定失敗')
+            _logger.exception('Failed to bulk link the rich menu')
         return False
 
     def richmenu_delete_ex(self, richmenu_id, access_token=None, channel_id=None, channel_secret=None):
@@ -997,7 +1025,7 @@ class LineApiService(models.AbstractModel):
                 headers=self._auth_headers(token), timeout=10)
             return resp.status_code == 200, resp.status_code, resp.text
         except http_requests.RequestException as e:
-            _logger.exception('Rich Menu 刪除失敗')
+            _logger.exception('Failed to delete the rich menu')
             return False, 0, str(e)
 
     def richmenu_delete(self, richmenu_id, access_token=None, channel_id=None, channel_secret=None):
@@ -1036,7 +1064,7 @@ class LineApiService(models.AbstractModel):
                 json={'richMenuAliasId': alias_id, 'richMenuId': richmenu_id}, timeout=10)
             return resp.status_code == 200
         except http_requests.RequestException:
-            _logger.exception('Rich Menu Alias 建立失敗')
+            _logger.exception('Failed to create the rich menu alias')
         return False
 
     def richmenu_update_alias(self, alias_id, richmenu_id,
@@ -1053,7 +1081,7 @@ class LineApiService(models.AbstractModel):
                 json={'richMenuId': richmenu_id}, timeout=10)
             return resp.status_code == 200
         except http_requests.RequestException:
-            _logger.exception('Rich Menu Alias 更新失敗')
+            _logger.exception('Failed to update the rich menu alias')
         return False
 
     def richmenu_delete_alias(self, alias_id,
@@ -1069,7 +1097,7 @@ class LineApiService(models.AbstractModel):
                 headers=self._auth_headers(token), timeout=10)
             return resp.status_code == 200
         except http_requests.RequestException:
-            _logger.exception('Rich Menu Alias 刪除失敗')
+            _logger.exception('Failed to delete the rich menu alias')
         return False
 
     # ------------------------------------------------------------------
@@ -1099,10 +1127,10 @@ class LineApiService(models.AbstractModel):
             resp = http_requests.post(LINE_NARROWCAST_URL,
                 headers=self._auth_headers(token), json=payload, timeout=30)
             if resp.status_code != 202:
-                _logger.warning('narrowcast 失敗: %s %s', resp.status_code, resp.text[:300])
+                _logger.warning('narrowcast failed: %s %s', resp.status_code, resp.text[:300])
             return resp.status_code == 202, resp.status_code, resp.text
         except http_requests.RequestException as e:
-            _logger.exception('narrowcast 網路錯誤')
+            _logger.exception('narrowcast network error')
             return False, 0, str(e)
 
     def narrowcast(self, messages, recipient=None, demographic_filter=None,
@@ -1141,9 +1169,9 @@ class LineApiService(models.AbstractModel):
                 params={'date': date_str}, timeout=10)
             if resp.status_code == 200:
                 return resp.json()
-            _logger.warning('insight delivery 失敗: %s', resp.status_code)
+            _logger.warning('insight delivery failed: %s', resp.status_code)
         except http_requests.RequestException:
-            _logger.exception('insight delivery 網路錯誤')
+            _logger.exception('insight delivery network error')
         return None
 
     def get_insight_followers(self, date_str, access_token=None, channel_id=None, channel_secret=None):
@@ -1161,9 +1189,9 @@ class LineApiService(models.AbstractModel):
                 params={'date': date_str}, timeout=10)
             if resp.status_code == 200:
                 return resp.json()
-            _logger.warning('insight followers 失敗: %s', resp.status_code)
+            _logger.warning('insight followers failed: %s', resp.status_code)
         except http_requests.RequestException:
-            _logger.exception('insight followers 網路錯誤')
+            _logger.exception('insight followers network error')
         return None
 
     def get_insight_message_event(self, request_id, access_token=None, channel_id=None, channel_secret=None):
@@ -1182,7 +1210,7 @@ class LineApiService(models.AbstractModel):
             if resp.status_code == 200:
                 return resp.json()
         except http_requests.RequestException:
-            _logger.exception('insight message event 網路錯誤')
+            _logger.exception('insight message event network error')
         return None
 
     # ------------------------------------------------------------------
@@ -1203,7 +1231,7 @@ class LineApiService(models.AbstractModel):
             if resp.status_code == 200:
                 return resp.json()
         except http_requests.RequestException:
-            _logger.exception('quota 查詢錯誤')
+            _logger.exception('quota query error')
         return None
 
     def get_quota_consumption(self, access_token=None, channel_id=None, channel_secret=None):
@@ -1220,7 +1248,7 @@ class LineApiService(models.AbstractModel):
             if resp.status_code == 200:
                 return resp.json()
         except http_requests.RequestException:
-            _logger.exception('quota consumption 查詢錯誤')
+            _logger.exception('quota consumption query error')
         return None
 
     # ------------------------------------------------------------------
@@ -1249,9 +1277,9 @@ class LineApiService(models.AbstractModel):
                 }, timeout=30)
             if resp.status_code in (200, 202):
                 return resp.json().get('audienceGroupId')
-            _logger.warning('audience 建立失敗: %s %s', resp.status_code, resp.text[:300])
+            _logger.warning('Failed to create audience: %s %s', resp.status_code, resp.text[:300])
         except http_requests.RequestException:
-            _logger.exception('audience 建立網路錯誤')
+            _logger.exception('Audience creation network error')
         return None
 
     def audience_add_users(self, audience_group_id, user_ids,
@@ -1263,7 +1291,7 @@ class LineApiService(models.AbstractModel):
         """
         segment = self._line_path_segment(audience_group_id)
         if not segment.isdigit():
-            raise ValidationError('Invalid LINE audience group id')
+            raise ValidationError(self.env._('Invalid LINE audience group id'))
         group_id = int(segment)
         token = self._resolve_token(access_token, channel_id, channel_secret)
         if not token:
@@ -1282,7 +1310,7 @@ class LineApiService(models.AbstractModel):
                 }, timeout=30)
             return resp2.status_code == 200
         except http_requests.RequestException:
-            _logger.exception('audience 新增用戶失敗')
+            _logger.exception('Failed to add users to the audience')
         return False
 
     def audience_delete_ex(self, audience_group_id,
@@ -1310,7 +1338,7 @@ class LineApiService(models.AbstractModel):
                 headers=self._auth_headers(token), timeout=10)
             return resp.status_code in (200, 202), resp.status_code, resp.text
         except http_requests.RequestException as e:
-            _logger.exception('audience 刪除失敗')
+            _logger.exception('Failed to delete the audience')
             return False, 0, str(e)
 
     def audience_delete(self, audience_group_id,

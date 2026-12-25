@@ -7,8 +7,8 @@
         <field name="name">line.user.tree</field>
         <field name="model">line.user</field>
         <field name="arch" type="xml">
-            <list string="LINE 用戶">
-                <field name="picture_url" widget="image_url" options="{'size': [32, 32]}" string="頭像"/>
+            <list string="LINE Users">
+                <field name="picture_url" widget="image_url" options="{'size': [32, 32]}" string="Picture"/>
                 <field name="line_user_id"/>
                 <field name="display_name"/>
                 <field name="email"/>
@@ -19,7 +19,7 @@
                 <field name="notification_enabled" widget="boolean_toggle"/>
                 <field name="follow_date"/>
                 <field name="last_login"/>
-                <field name="create_date" string="第一次出現" optional="show"/>
+                <field name="create_date" string="First Seen" optional="show"/>
                 <field name="push_count"/>
                 <field name="event_count"/>
             </list>
@@ -31,16 +31,16 @@
         <field name="name">line.user.form</field>
         <field name="model">line.user</field>
         <field name="arch" type="xml">
-            <form string="LINE 用戶">
+            <form string="LINE User">
                 <header>
-                    <button name="action_bind_partner" type="object" string="綁定聯絡人"
+                    <button name="action_bind_partner" type="object" string="Bind Contact"
                             class="btn-secondary"/>
-                    <button name="action_revert_last_bind" type="object" string="還原上一次綁定"
+                    <button name="action_revert_last_bind" type="object" string="Revert Last Binding"
                             class="btn-secondary" invisible="not bind_revertible"
-                            confirm="確定要還原上一次綁定嗎？LINE 會接回原本的聯絡人、取消封存，並刪掉那次建的 LINE 用帳號（它還沒有資料時）。"/>
-                    <button name="unbind" type="object" string="解除綁定"
+                            confirm="Do you want to revert the last binding? The LINE user goes back to the previous contact, archived records are restored, and the LINE account created by that binding is deleted (if it has no data yet)."/>
+                    <button name="unbind" type="object" string="Unbind"
                             class="btn-secondary" invisible="not partner_id"
-                            confirm="確定要解除與聯絡人的綁定嗎？"/>
+                            confirm="Do you want to unbind this LINE user from the contact?"/>
                 </header>
                 <sheet>
 
@@ -52,9 +52,9 @@
 
                     <!-- Tab 1: LINE 資料 -->
                     <notebook>
-                        <page string="LINE 資料" name="line_data">
+                        <page string="LINE Data" name="line_data">
                             <group>
-                                <group string="基本資料">
+                                <group string="Basic Information">
                                     <field name="line_user_id"/>
                                     <field name="picture_url" widget="url"/>
                                     <field name="status_message"/>
@@ -63,14 +63,14 @@
                                     <field name="messaging_channel_name"/>
                                     <field name="preferred_lang"/>
                                 </group>
-                                <group string="狀態">
+                                <group string="Status">
                                     <field name="is_follower"/>
                                     <field name="is_blocked"/>
                                     <field name="notification_enabled"/>
                                 </group>
                             </group>
                             <group>
-                                <group string="時間軸">
+                                <group string="Timeline">
                                     <field name="follow_date"/>
                                     <field name="bound_at"/>
                                     <field name="last_login"/>
@@ -80,21 +80,21 @@
                         </page>
 
                         <!-- Tab 2: 互動紀錄（最近推播 + 事件） -->
-                        <page string="互動紀錄" name="interaction_log">
-                            <group string="最近推播">
+                        <page string="Interaction History" name="interaction_log">
+                            <group string="Recent Pushes">
                                 <field name="push_count"/>
                             </group>
-                            <group string="最近事件">
+                            <group string="Recent Events">
                                 <field name="event_count"/>
                             </group>
                         </page>
 
                         <!-- Tab 3: 綁定紀錄（「綁定聯絡人」視窗每次做了什麼） -->
-                        <page string="綁定紀錄" name="bind_log">
+                        <page string="Binding History" name="bind_log">
                             <field name="bind_log_ids" readonly="1">
                                 <list>
-                                    <field name="create_date" string="時間"/>
-                                    <field name="create_uid" string="操作的人"/>
+                                    <field name="create_date" string="Time"/>
+                                    <field name="create_uid" string="Done By"/>
                                     <field name="previous_partner_id"/>
                                     <field name="partner_id"/>
                                     <field name="created_user_id"/>
@@ -105,9 +105,9 @@
                         </page>
 
                         <!-- Tab 4: 設定 -->
-                        <page string="設定" name="settings">
+                        <page string="Settings" name="settings">
                             <group>
-                                <group string="通知偏好">
+                                <group string="Notification Preferences">
                                     <field name="notification_enabled"/>
                                     <field name="preferred_lang"/>
                                 </group>
@@ -124,21 +124,21 @@
         <field name="name">line.user.search</field>
         <field name="model">line.user</field>
         <field name="arch" type="xml">
-            <search string="搜尋 LINE 用戶">
+            <search string="Search LINE Users">
                 <field name="display_name"/>
                 <field name="line_user_id"/>
                 <field name="email"/>
                 <field name="partner_id"/>
-                <filter name="followers" string="追蹤中" domain="[('is_follower', '=', True)]"/>
-                <filter name="blocked" string="已封鎖" domain="[('is_blocked', '=', True)]"/>
-                <filter name="bound" string="已綁定" domain="[('partner_id', '!=', False)]"/>
-                <filter name="unbound" string="未綁定" domain="[('partner_id', '=', False)]"/>
+                <filter name="followers" string="Following" domain="[('is_follower', '=', True)]"/>
+                <filter name="blocked" string="Blocked" domain="[('is_blocked', '=', True)]"/>
+                <filter name="bound" string="Bound" domain="[('partner_id', '!=', False)]"/>
+                <filter name="unbound" string="Not Bound" domain="[('partner_id', '=', False)]"/>
                 <separator/>
-                <filter name="partner_auto_created" string="還沒接上本人"
+                <filter name="partner_auto_created" string="Not Bound to the Real Person Yet"
                         domain="[('partner_auto_created', '=', True)]"
-                        help="接的是第一次點 LINE 選單或加好友時自動建的聯絡人"/>
-                <group expand="0" string="分組">
-                    <filter name="group_follower" string="追蹤狀態" context="{'group_by': 'is_follower'}"/>
+                        help="Bound to a contact created automatically when the person first tapped the LINE menu or added the account as a friend"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_follower" string="Following Status" context="{'group_by': 'is_follower'}"/>
                     <filter name="group_channel" string="Messaging Channel" context="{'group_by': 'messaging_channel_name'}"/>
                 </group>
             </search>
@@ -147,14 +147,14 @@
 
     <!-- Action -->
     <record id="action_line_user" model="ir.actions.act_window">
-        <field name="name">LINE 用戶</field>
+        <field name="name">LINE Users</field>
         <field name="res_model">line.user</field>
         <field name="view_mode">list,form</field>
         <field name="search_view_id" ref="line_user_view_search"/>
         <field name="context">{'search_default_followers': 1}</field>
         <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">尚無 LINE 用戶</p>
-            <p>LINE 用戶會在加好友或使用 LIFF 時自動建立。</p>
+            <p class="o_view_nocontent_smiling_face">No LINE users yet</p>
+            <p>LINE users are created automatically when someone adds the account as a friend or uses LIFF.</p>
         </field>
     </record>
 
