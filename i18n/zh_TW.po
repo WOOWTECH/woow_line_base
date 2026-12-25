@@ -1,0 +1,870 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* woow_line_base
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 08:30+0000\n"
+"PO-Revision-Date: 2026-12-25 08:30+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: zh_TW\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#. module: woow_line_base
+#: model:ir.module.module,description:base.module_woow_line_base
+msgid ""
+"\n"
+"WOOW LINE Base\n"
+"===============\n"
+"Foundation module for LINE platform integration. It provides:\n"
+"- A unified LINE Messaging API client (global and per-channel credentials)\n"
+"- A LINE user identity model (line.user), loosely linked to contacts\n"
+msgstr ""
+"\n"
+"WOOW LINE Base\n"
+"===============\n"
+"LINE 平台整合基礎模組，提供：\n"
+"- 統一 LINE Messaging API 客戶端（支援全域 + per-channel 金鑰）\n"
+"- LINE 用戶身份模型（line.user）與聯絡人弱關聯\n"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "\"%(partner)s\", which was created automatically on the first menu tap, already has data (%(refs)s): it is not archived, please decide what to do with it."
+msgstr "第一次點選單時自動建的「%(partner)s」已經有資料（%(refs)s）→ 不收掉，請你決定要怎麼處理。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "\"%(partner)s\", which was created automatically on the first menu tap, and its accounts (%(logins)s) have no data: they are archived (this can be reverted)."
+msgstr "第一次點選單時自動建的「%(partner)s」和它的帳號（%(logins)s）沒有任何資料 → 收掉（封存，可以還原）。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "\"%s\" is not allowed to log in with LINE (the LINE account has been deactivated), so nothing will be changed."
+msgstr "「%s」被設定成不能用 LINE 登入（他的 LINE 用帳號已停用），所以不會做任何變更。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "\"%s\" only has a back-office account, so a separate LINE account must be created. This needs the \"Access Rights\" administration permission: please ask an administrator who has it to do the binding."
+msgstr "「%s」只有後台帳號，要另建 LINE 用帳號；這需要「存取權限」管理權限，請有這個權限的管理員來綁定。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "\"%s\", which was created automatically on the first menu tap, is still bound to another LINE user: it is not archived."
+msgstr "第一次點選單時自動建的「%s」還接著別的 LINE → 不收掉。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_bind_log.py:0
+msgid "%(label)s (%(count)s)"
+msgstr "%(label)s %(count)s 筆"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_bind_log.py:0
+msgid "%(list)s, %(item)s"
+msgstr "%(list)s、%(item)s"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_bind_log.py:0
+msgid "Accounts unarchived: %s"
+msgstr "帳號 %s 取消封存"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "All back-office accounts of \"%s\" are deactivated. No LINE account will be created, so nothing will be changed."
+msgstr "「%s」的後台帳號都已停用，不會替他建 LINE 用帳號，所以不會做任何變更。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "Archived \"%(partner)s\", created automatically on the first menu tap, and its accounts %(logins)s"
+msgstr "收掉第一次點選單時自動建的「%(partner)s」與帳號 %(logins)s（封存）"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "Archived \"%s\", created automatically on the first menu tap"
+msgstr "收掉第一次點選單時自動建的「%s」（封存）"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__archived_user_ids
+msgid "Archived Accounts"
+msgstr "收掉的帳號"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__archived_partner_id
+msgid "Archived Contact"
+msgstr "收掉的聯絡人"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "Basic Information"
+msgstr "基本資料"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_user.py:0
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_bind_partner_wizard_form
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "Bind Contact"
+msgstr "綁定聯絡人"
+
+#. module: woow_line_base
+#: model:ir.model,name:woow_line_base.model_line_bind_partner_wizard
+msgid "Bind LINE User to Contact"
+msgstr "綁定 LINE 用戶到聯絡人"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "Bind LINE user \"%(line)s\" to \"%(partner)s\"."
+msgstr "把 LINE「%(line)s」接到「%(partner)s」。"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__bind_log_ids
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "Binding History"
+msgstr "綁定紀錄"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__is_blocked
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_search
+msgid "Blocked"
+msgstr "已封鎖"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_partner_wizard__blocked_reason
+msgid "Blocked Reason"
+msgstr "不能綁定的原因"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_search
+msgid "Bound"
+msgstr "已綁定"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__partner_id
+msgid "Bound Contact"
+msgstr "接到的聯絡人"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__bound_at
+msgid "Bound On"
+msgstr "綁定時間"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_search
+msgid "Bound to a contact created automatically when the person first tapped the LINE menu or added the account as a friend"
+msgstr "接的是第一次點 LINE 選單或加好友時自動建的聯絡人"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_bind_partner_wizard_form
+msgid "Cancel"
+msgstr "取消"
+
+#. module: woow_line_base
+#: model:ir.model.fields,help:woow_line_base.field_line_user__messaging_channel_id
+msgid "Channel ID of the LINE Messaging API channel this user comes from"
+msgstr "此用戶來自的 LINE Messaging API Channel ID"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_bind_partner_wizard_form
+msgid "Confirm Binding"
+msgstr "確認綁定"
+
+#. module: woow_line_base
+#: model:ir.model,name:woow_line_base.model_res_partner
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_partner_wizard__partner_id
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__partner_id
+msgid "Contact"
+msgstr "聯絡人"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_bind_log.py:0
+msgid "Contact \"%s\" unarchived"
+msgstr "聯絡人「%s」取消封存"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__created_user_id
+msgid "Created LINE Account"
+msgstr "建立的 LINE 用帳號"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "Created LINE account %s (portal access only, no email sent)"
+msgstr "建立 LINE 用帳號 %s（只有入口權限，不寄信）"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__create_uid
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_partner_wizard__create_uid
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__create_uid
+msgid "Created by"
+msgstr "建立人員"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__create_date
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_partner_wizard__create_date
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__create_date
+msgid "Created on"
+msgstr "建立於"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_partner_wizard__current_partner_id
+msgid "Current Contact"
+msgstr "目前接的聯絡人"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_bind_log.py:0
+msgid "Deleted the LINE account %s created by this binding"
+msgstr "刪掉這次建的 LINE 用帳號 %s"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__display_name
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_partner_wizard__display_name
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__display_name
+msgid "Display Name"
+msgstr "顯示名稱"
+
+#. module: woow_line_base
+#: model:ir.model.fields,help:woow_line_base.field_line_user__messaging_channel_name
+msgid "Display name of the Messaging API channel"
+msgstr "Messaging API Channel 的顯示名稱"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "Do you want to revert the last binding? The LINE user goes back to the previous contact, archived records are restored, and the LINE account created by that binding is deleted (if it has no data yet)."
+msgstr "確定要還原上一次綁定嗎？LINE 會接回原本的聯絡人、取消封存，並刪掉那次建的 LINE 用帳號（它還沒有資料時）。"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "Do you want to unbind this LINE user from the contact?"
+msgstr "確定要解除與聯絡人的綁定嗎？"
+
+#. module: woow_line_base
+#: model:ir.model.fields.selection,name:woow_line_base.selection__line_bind_log__state__done
+msgid "Done"
+msgstr "已完成"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_bind_log_view_form
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_bind_log_view_list
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "Done By"
+msgstr "操作的人"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_api_service.py:0
+msgid "Download"
+msgstr "下載"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__email
+msgid "Email"
+msgstr "Email"
+
+#. module: woow_line_base
+#: model:ir.model.fields.selection,name:woow_line_base.selection__line_user__preferred_lang__en_us
+msgid "English"
+msgstr "English"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__event_count
+msgid "Event Count"
+msgstr "事件次數"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_tree
+msgid "First Seen"
+msgstr "第一次出現"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__follow_date
+msgid "Followed On"
+msgstr "追蹤時間"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__is_follower
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_search
+msgid "Following"
+msgstr "追蹤中"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_search
+msgid "Following Status"
+msgstr "追蹤狀態"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_search
+msgid "Group By"
+msgstr "分組"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_partner_wizard__has_other_lines
+msgid "Has Other Lines"
+msgstr "已經接了別的 LINE"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_partner_wizard__confirm_rebind
+msgid "I confirm the rebinding"
+msgstr "我確認要改接"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__id
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_partner_wizard__id
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__id
+msgid "ID"
+msgstr "識別號"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "Interaction History"
+msgstr "互動紀錄"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_api_service.py:0
+msgid "Invalid LINE audience group id"
+msgstr "無效的 LINE 受眾群組 ID"
+
+#. module: woow_line_base
+#: model:ir.model.fields.selection,name:woow_line_base.selection__line_user__preferred_lang__ja_jp
+msgid "Japanese"
+msgstr "日本語"
+
+#. module: woow_line_base
+#: model:ir.model.fields.selection,name:woow_line_base.selection__line_bind_partner_wizard__other_line_action__keep
+msgid "Keep both"
+msgstr "兩個都留"
+
+#. module: woow_line_base
+#: model:ir.module.category,name:woow_line_base.module_category_line
+#: model:ir.ui.menu,name:woow_line_base.menu_line_root
+msgid "LINE"
+msgstr "LINE"
+
+#. module: woow_line_base
+#: model:ir.model,name:woow_line_base.model_line_api_service
+msgid "LINE API Client"
+msgstr "統一 LINE API 客戶端"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_res_partner__line_user_ids
+#: model:ir.model.fields,field_description:woow_line_base.field_res_users__line_user_ids
+msgid "LINE Accounts"
+msgstr "LINE 帳號"
+
+#. module: woow_line_base
+#: model:ir.actions.act_window,name:woow_line_base.action_line_bind_log
+#: model:ir.model,name:woow_line_base.model_line_bind_log
+#: model:ir.ui.menu,name:woow_line_base.menu_line_bind_log
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_bind_log_view_form
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_bind_log_view_list
+msgid "LINE Binding Log"
+msgstr "LINE 綁定紀錄"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "LINE Data"
+msgstr "LINE 資料"
+
+#. module: woow_line_base
+#: model:res.groups,name:woow_line_base.group_line_manager
+msgid "LINE Manager"
+msgstr "LINE 管理者"
+
+#. module: woow_line_base
+#: model:ir.model,name:woow_line_base.model_line_user
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__line_user_id
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_partner_wizard__line_user_id
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "LINE User"
+msgstr "LINE 用戶"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__line_user_id
+msgid "LINE User ID"
+msgstr "LINE User ID"
+
+#. module: woow_line_base
+#: model:ir.actions.act_window,name:woow_line_base.action_line_user
+#: model:ir.ui.menu,name:woow_line_base.menu_line_users
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_tree
+msgid "LINE Users"
+msgstr "LINE 用戶"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_bind_log.py:0
+msgid "LINE account %(login)s already has data (%(refs)s) and was not deleted"
+msgstr "LINE 用帳號 %(login)s 已經有資料（%(refs)s），沒有刪除"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_bind_log.py:0
+msgid "LINE account %s could not be deleted (other records are linked to it) and was kept"
+msgstr "LINE 用帳號 %s 刪不掉（有其他紀錄連著），留著沒刪"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "LINE binding (binding log #%s):"
+msgstr "LINE 綁定（綁定紀錄 #%s）："
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_bind_log.py:0
+msgid "LINE binding reverted (the binding made on %s):"
+msgstr "LINE 綁定已還原（還原 %s 的那次綁定）："
+
+#. module: woow_line_base
+#: model:ir.module.module,summary:base.module_woow_line_base
+msgid "LINE foundation layer: unified API client and user identity"
+msgstr "LINE 基礎層：統一 API 客戶端、用戶身份"
+
+#. module: woow_line_base
+#: model:ir.module.category,description:woow_line_base.module_category_line
+msgid "LINE platform integration management"
+msgstr "LINE 平台整合管理"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_bind_log.py:0
+msgid "LINE user \"%(line)s\" bound back to \"%(partner)s\""
+msgstr "LINE「%(line)s」接回「%(partner)s」"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "LINE user \"%(line)s\" bound to \"%(partner)s\""
+msgstr "LINE「%(line)s」接到「%(partner)s」"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_bind_log.py:0
+msgid "LINE user \"%(line)s\" has been bound again since then (now bound to \"%(now)s\"), so this binding cannot be reverted."
+msgstr "LINE「%(line)s」之後又改接過（現在接的是「%(now)s」），不能還原這一次綁定。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "LINE user \"%(line)s\" is already bound to \"%(partner)s\"."
+msgstr "LINE「%(line)s」已經接在「%(partner)s」。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "LINE user \"%(line)s\" is already bound to \"%(partner)s\". There is nothing to do."
+msgstr "LINE「%(line)s」已經接在「%(partner)s」，沒有要做的事。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_bind_log.py:0
+msgid "LINE user \"%s\" is back to having no contact"
+msgstr "LINE「%s」回到沒有接聯絡人"
+
+#. module: woow_line_base
+#: model_terms:ir.actions.act_window,help:woow_line_base.action_line_user
+msgid "LINE users are created automatically when someone adds the account as a friend or uses LIFF."
+msgstr "LINE 用戶會在加好友或使用 LIFF 時自動建立。"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__bind_revertible
+msgid "Last Binding Can Be Reverted"
+msgstr "可以還原上一次綁定"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__last_login
+msgid "Last Login"
+msgstr "最後登入"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__write_uid
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_partner_wizard__write_uid
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__write_uid
+msgid "Last Updated by"
+msgstr "最後更新者"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__write_date
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_partner_wizard__write_date
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__write_date
+msgid "Last Updated on"
+msgstr "最後更新於"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_user.py:0
+msgid "Last binding reverted"
+msgstr "已還原上一次綁定"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__messaging_channel_name
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_search
+msgid "Messaging Channel"
+msgstr "Messaging Channel"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__messaging_channel_id
+msgid "Messaging Channel ID"
+msgstr "Messaging Channel ID"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_partner_wizard__needs_confirm
+msgid "Needs Confirm"
+msgstr "需要確認"
+
+#. module: woow_line_base
+#: model_terms:ir.actions.act_window,help:woow_line_base.action_line_user
+msgid "No LINE users yet"
+msgstr "尚無 LINE 用戶"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_search
+msgid "Not Bound"
+msgstr "未綁定"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__partner_auto_created
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_search
+msgid "Not Bound to the Real Person Yet"
+msgstr "還沒接上本人"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_partner_wizard__nothing_to_do
+msgid "Nothing To Do"
+msgstr "沒有要做的事"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "Notification Preferences"
+msgstr "通知偏好"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__notification_enabled
+msgid "Notifications Enabled"
+msgstr "啟用通知"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_tree
+msgid "Picture"
+msgstr "頭像"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__picture_url
+msgid "Picture URL"
+msgstr "頭像網址"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "Please select a contact first."
+msgstr "請先選聯絡人。"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__preferred_lang
+msgid "Preferred Language"
+msgstr "偏好語言"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__previous_bound_at
+msgid "Previous Binding Time"
+msgstr "原本的綁定時間"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__previous_partner_id
+msgid "Previous Contact"
+msgstr "原本接的聯絡人"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__previous_email
+msgid "Previous LINE Email"
+msgstr "原本的 LINE Email"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_bind_log.py:0
+msgid "Previous LINE user \"%s\" bound again"
+msgstr "舊的 LINE「%s」接回來"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "Previous LINE users (%s) unbound"
+msgstr "舊的 LINE（%s）解除綁定"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__push_count
+msgid "Push Count"
+msgstr "推播次數"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "Recent Events"
+msgstr "最近事件"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "Recent Pushes"
+msgstr "最近推播"
+
+#. module: woow_line_base
+#: model:ir.model.fields.selection,name:woow_line_base.selection__line_bind_partner_wizard__other_line_action__replace
+msgid "Replace the old one (unbind the old LINE user)"
+msgstr "換掉舊的（舊的 LINE 解除綁定）"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__released_line_user_ids
+msgid "Replaced LINE Users"
+msgstr "換掉的舊 LINE"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_bind_log_view_form
+msgid "Revert"
+msgstr "還原"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "Revert Last Binding"
+msgstr "還原上一次綁定"
+
+#. module: woow_line_base
+#: model:ir.model.fields.selection,name:woow_line_base.selection__line_bind_log__state__reverted
+msgid "Reverted"
+msgstr "已還原"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__reverted_uid
+msgid "Reverted By"
+msgstr "還原的人"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__reverted_at
+msgid "Reverted On"
+msgstr "還原時間"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_search
+msgid "Search LINE Users"
+msgstr "搜尋 LINE 用戶"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_bind_partner_wizard_form
+msgid "Search or create a contact (you can type the employee name directly)..."
+msgstr "搜尋或建立聯絡人（可以直接打員工姓名）..."
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "Settings"
+msgstr "設定"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__state
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "Status"
+msgstr "狀態"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__status_message
+msgid "Status Message"
+msgstr "狀態訊息"
+
+#. module: woow_line_base
+#: model:ir.model.constraint,message:woow_line_base.constraint_line_user_line_user_id_unique
+msgid "The LINE User ID must be unique"
+msgstr "LINE User ID 必須唯一"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "The LINE users previously bound to \"%(partner)s\" (%(names)s) are kept as well; all of them keep working."
+msgstr "「%(partner)s」原本接的 LINE（%(names)s）也留著，兩個都能用。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "The LINE users previously bound to \"%(partner)s\" (%(names)s) will be unbound."
+msgstr "「%(partner)s」原本接的 LINE（%(names)s）會解除綁定。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "The automatically created \"%(partner)s\" has data (%(refs)s) and was not archived"
+msgstr "自動建的「%(partner)s」有資料（%(refs)s），沒有收掉"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/res_partner.py:0
+msgid "The created account is not a plain portal account, so the operation was cancelled."
+msgstr "建立的帳號不是單純的入口帳號，已取消。"
+
+#. module: woow_line_base
+#: model:ir.model.fields,help:woow_line_base.field_line_user__partner_auto_created
+msgid "The current contact was created automatically when this person first tapped the LINE menu or added the account as a friend (it was not created in the back office and has no back-office account). For an employee, use \"Bind Contact\" to bind the LINE user to the real contact."
+msgstr "現在接的聯絡人是第一次點 LINE 選單或加好友時系統自動建的（不是後台建的、也沒有後台帳號）。員工的 LINE 通常要用「綁定聯絡人」改接到本人的聯絡人。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/res_partner.py:0
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "The login \"%s\" is already used by another account. Please deal with that account first."
+msgstr "登入名稱「%s」已經被其他帳號使用，請先處理那個帳號。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_user.py:0
+msgid "There is no binding to revert."
+msgstr "沒有可以還原的綁定。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "This LINE user is currently bound to \"%(partner)s\", which was not created automatically on the first menu tap: please tick \"I confirm the rebinding\". \"%(partner)s\" is not archived afterwards."
+msgstr "這個 LINE 現在接的是「%(partner)s」，不是第一次點選單時自動建的 → 請勾選「我確認要改接」；改接後不會收掉「%(partner)s」。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "This LINE user is currently bound to \"%s\", which is not a contact created automatically on the first menu tap. Please tick \"I confirm the rebinding\" and confirm again."
+msgstr "這個 LINE 現在接的是「%s」，不是第一次點選單時自動建的聯絡人。請勾選「我確認要改接」再按確認。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_bind_log.py:0
+msgid "This binding created a LINE account, and reverting deletes it. Only a user with the \"Access Rights\" administration permission can revert it."
+msgstr "這次綁定建了 LINE 用帳號，還原時要刪掉它；需要「存取權限」管理權限的人才能還原。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_bind_log.py:0
+msgid "This binding has already been reverted."
+msgstr "這筆綁定已經還原過了。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "This contact already has a LINE account (%s): bind directly, no new account is created."
+msgstr "這位聯絡人已經有 LINE 用帳號（%s）→ 直接接上，不重建。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "This contact has no account yet: bind directly. The system creates a portal account the first time this person comes in from LINE."
+msgstr "這位聯絡人還沒有任何帳號 → 直接接上；他第一次從 LINE 進來時，系統會自己建入口帳號。"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_partner_wizard__other_line_action
+msgid "This contact is already bound to another LINE user"
+msgstr "這個聯絡人已經接了別的 LINE"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/res_partner.py:0
+msgid "This contact is also a back-office account. Please log in to the back office to change its name or email."
+msgstr "這個聯絡人也是後台帳號，名字和 Email 請登入後台修改。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "This contact only has a back-office account: a separate LINE account \"%s\" is created with portal access only, in the same company as the back-office account, without a password (it can only be used from LINE), and no invitation email is sent."
+msgstr "這位聯絡人只有後台帳號 → 另建 LINE 用帳號「%s」：只有入口權限，公司和後台帳號相同，沒有密碼、只能從 LINE 進來，不寄邀請信。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "This contact was created automatically when LINE user \"%(line)s\" tapped the menu for the first time. It was archived after that LINE user was bound to \"%(partner)s\"."
+msgstr "這個聯絡人是 LINE「%(line)s」第一次點選單時自動建的；LINE 改接到「%(partner)s」後封存。"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_bind_log_view_form
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_bind_log_view_list
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "Time"
+msgstr "時間"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "Timeline"
+msgstr "時間軸"
+
+#. module: woow_line_base
+#: model:ir.model.fields.selection,name:woow_line_base.selection__line_user__preferred_lang__zh_tw
+msgid "Traditional Chinese"
+msgstr "繁體中文"
+
+#. module: woow_line_base
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_user_view_form
+msgid "Unbind"
+msgstr "解除綁定"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_user__unfollow_date
+msgid "Unfollowed On"
+msgstr "取消追蹤時間"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_user.py:0
+msgid "Unsupported search condition"
+msgstr "不支援的搜尋條件"
+
+#. module: woow_line_base
+#: model:ir.module.module,shortdesc:base.module_woow_line_base
+msgid "WOOW LINE Base"
+msgstr "WOOW LINE 基礎模組"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__summary
+#: model_terms:ir.ui.view,arch_db:woow_line_base.line_bind_log_view_form
+msgid "What Was Done"
+msgstr "做了什麼"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_log__revert_summary
+msgid "What Was Reverted"
+msgstr "還原了什麼"
+
+#. module: woow_line_base
+#: model:ir.model.fields,field_description:woow_line_base.field_line_bind_partner_wizard__preview_html
+msgid "What will happen when you confirm"
+msgstr "按下確認後會做的事"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "Who did what and when is recorded on the contact \"%s\" and in the \"Binding History\" of this LINE user. You can undo it later with \"Revert Last Binding\"."
+msgstr "在「%s」的聯絡人紀錄和這個 LINE 用戶的「綁定紀錄」寫下：誰、什麼時候、做了什麼；之後可以按「還原上一次綁定」退回。"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_api_service.py:0
+msgid "[File] %s"
+msgstr "[檔案] %s"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/wizard/line_bind_partner_wizard.py:0
+msgid "no accounts"
+msgstr "沒有帳號"
+
+#. module: woow_line_base
+#. odoo-python
+#: code:addons/woow_line_base/models/line_bind_log.py:0
+msgid "no contact"
+msgstr "沒有聯絡人"

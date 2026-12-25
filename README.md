@@ -6,7 +6,7 @@
 |-----------|----------------------------------------------------|
 | Name      | WOOW LINE Base                                     |
 | Technical | `woow_line_base`                                   |
-| Version   | 18.0.3.1.0                                         |
+| Version   | 18.0.3.4.1                                         |
 | Category  | Marketing                                          |
 | Author    | WOOWTECH                                           |
 | License   | LGPL-3                                             |
@@ -375,6 +375,10 @@ woow_line_base/
 |   |-- ir.model.access.csv             # ACL: line.user + wizard for group_line_manager
 |   `-- line_security.xml               # Security group: group_line_manager
 |
+|-- i18n/
+|   |-- woow_line_base.pot               # Template (English source terms)
+|   `-- zh_TW.po                         # Traditional Chinese
+|
 |-- static/
 |   `-- description/
 |       |-- icon.png                     # Module icon
@@ -547,26 +551,26 @@ weak Many2one (`ondelete='set null'`).
 
 #### Fields
 
-| Field | Type | Label (Chinese) | Description |
+| Field | Type | Label (English / zh_TW) | Description |
 |-------|------|------------------|-------------|
 | `line_user_id` | `Char` | LINE User ID | **Required, Unique, Indexed.** The LINE platform UID (`U` prefix). |
-| `display_name` | `Char` | 顯示名稱 | LINE display name. Also used as `_rec_name`. |
-| `picture_url` | `Char` | 頭像網址 | URL to LINE profile picture. |
-| `status_message` | `Char` | 狀態訊息 | LINE status message. |
+| `display_name` | `Char` | Display Name / 顯示名稱 | LINE display name. Also used as `_rec_name`. |
+| `picture_url` | `Char` | Picture URL / 頭像網址 | URL to LINE profile picture. |
+| `status_message` | `Char` | Status Message / 狀態訊息 | LINE status message. |
 | `email` | `Char` | Email | Email from LIFF ID Token or manual entry. Bidirectionally synced with `partner_id.email`. |
 | `messaging_channel_id` | `Char` | Messaging Channel ID | The LINE Messaging API Channel this user originates from. Indexed. |
 | `messaging_channel_name` | `Char` | Messaging Channel | Human-readable channel name. |
-| `partner_id` | `Many2one(res.partner)` | 聯絡人 | Weak association. `ondelete='set null'`. Indexed. |
-| `is_follower` | `Boolean` | 追蹤中 | Whether the user currently follows the LINE OA. Default `True`. |
-| `is_blocked` | `Boolean` | 已封鎖 | Whether the user has been blocked. Default `False`. |
-| `notification_enabled` | `Boolean` | 啟用通知 | Whether push notifications are enabled. Default `True`. |
-| `follow_date` | `Datetime` | 追蹤時間 | When the user first followed. |
-| `unfollow_date` | `Datetime` | 取消追蹤時間 | When the user unfollowed. |
-| `last_login` | `Datetime` | 最後登入 | Last LIFF login timestamp. |
-| `bound_at` | `Datetime` | 綁定時間 | When `partner_id` was bound. |
-| `preferred_lang` | `Selection` | 偏好語言 | `zh_TW` (default), `en_US`, or `ja_JP`. |
-| `push_count` | `Integer` | 推播次數 | Total successful pushes to this user. Default `0`. |
-| `event_count` | `Integer` | 事件次數 | Total webhook events from this user. Default `0`. |
+| `partner_id` | `Many2one(res.partner)` | Contact / 聯絡人 | Weak association. `ondelete='set null'`. Indexed. |
+| `is_follower` | `Boolean` | Following / 追蹤中 | Whether the user currently follows the LINE OA. Default `True`. |
+| `is_blocked` | `Boolean` | Blocked / 已封鎖 | Whether the user has been blocked. Default `False`. |
+| `notification_enabled` | `Boolean` | Notifications Enabled / 啟用通知 | Whether push notifications are enabled. Default `True`. |
+| `follow_date` | `Datetime` | Followed On / 追蹤時間 | When the user first followed. |
+| `unfollow_date` | `Datetime` | Unfollowed On / 取消追蹤時間 | When the user unfollowed. |
+| `last_login` | `Datetime` | Last Login / 最後登入 | Last LIFF login timestamp. |
+| `bound_at` | `Datetime` | Bound On / 綁定時間 | When `partner_id` was bound. |
+| `preferred_lang` | `Selection` | Preferred Language / 偏好語言 | `zh_TW` (default), `en_US`, or `ja_JP`. |
+| `push_count` | `Integer` | Push Count / 推播次數 | Total successful pushes to this user. Default `0`. |
+| `event_count` | `Integer` | Event Count / 事件次數 | Total webhook events from this user. Default `0`. |
 
 Default ordering: `last_login desc, create_date desc`
 
@@ -610,10 +614,10 @@ The `write` method is overridden to propagate email changes to all linked
 
 ---
 
-### `line.bind.partner.wizard` (TransientModel) — 「綁定聯絡人」
+### `line.bind.partner.wizard` (TransientModel) — "Bind Contact" (綁定聯絡人)
 
 Opened from the LINE user form. The admin picks the person's contact; the wizard first shows
-「按下確認後會做的事」 (computed from the same plan `action_bind()` executes):
+"What will happen when you confirm" (按下確認後會做的事, computed from the same plan `action_bind()` executes):
 
 | Target contact | What happens |
 |----------------|--------------|
@@ -633,18 +637,37 @@ The contact the LINE user was bound to before:
   channels such as #general, and the bind log itself excluded), the
   accounts created nothing, and the contact page has no comments, e-mails, activities or files;
 * auto-created but has data → kept, the preview lists what data;
-* a real contact → the admin must tick 「我確認要改接」; it is never archived.
+* a real contact → the admin must tick "I confirm the rebinding" (我確認要改接); it is never archived.
 
-If the target contact already has another LINE user: 「兩個都留」 or 「換掉舊的」 (unbind the old one).
+If the target contact already has another LINE user: "Keep both" (兩個都留) or "Replace the old one" (換掉舊的, unbinds the old one).
 
-Every run writes a `line.bind.log` record (shown on the LINE user form, tab 「綁定紀錄」, and in
-the menu LINE › LINE 綁定紀錄) and a log note on the contact (when `mail` is installed).
-「還原上一次綁定」 (`line.user.action_revert_last_bind`) puts the LINE user back on the previous
+Every run writes a `line.bind.log` record (shown on the LINE user form, tab "Binding History" / 綁定紀錄, and in
+the menu LINE › LINE Binding Log / LINE 綁定紀錄) and a log note on the contact (when `mail` is installed).
+"Revert Last Binding" (還原上一次綁定, `line.user.action_revert_last_bind`) puts the LINE user back on the previous
 contact, un-archives what was archived, re-binds replaced LINE users and deletes the LINE account
 that run created — only while it has no data (disabling it would block LINE login, so revert deletes).
 
-The list filter 「還沒接上本人」 shows LINE users still bound to an auto-created contact.
+The list filter "Not Bound to the Real Person Yet" (還沒接上本人) shows LINE users still bound to an auto-created contact.
 LIFF login rules are unchanged: LIFF itself still never creates an account for a back-office-only contact.
+
+---
+
+## Languages
+
+The source language is English. Traditional Chinese is in `i18n/zh_TW.po` (`i18n/woow_line_base.pot` is the
+template); every user sees the screens in the language of their own Odoo user.
+
+* The name, summary and description in the Apps list are translated by the `model:ir.module.module,...` entries.
+  Odoo's exporter does not write those three: when the files are exported again, add them back by hand.
+* Text that leaves Odoo without a logged-in reader (the file card of `build_file_message()`, the refusal shown to
+  an anonymous LIFF / webhook flow) uses `line.api.service._line_message_lang(partner=None)`, the only place with
+  this rule: context key `line_message_lang` → the recipient's language → the company contact's language unless it
+  is English → `zh_TW` when active → the company contact's language → English. It never looks at the language of
+  the environment, which is `en_US` in most webhooks and scheduled actions.
+  A caller that knows the recipient can pass it:
+  `api.with_context(line_message_lang=partner.lang).build_file_message(...)`.
+* Notes on the contact and the "What Was Done" text of a binding log are stored in the language of the person who
+  did the binding.
 
 ---
 
@@ -654,7 +677,7 @@ LIFF login rules are unchanged: LIFF itself still never creates an account for a
 
 | XML ID | Name | Description |
 |--------|------|-------------|
-| `woow_line_base.group_line_manager` | LINE 管理者 | Full CRUD access on `line.user` and `line.bind.partner.wizard`. Assigned to `base.user_root` and `base.user_admin` by default. |
+| `woow_line_base.group_line_manager` | LINE Manager / LINE 管理者 | Full CRUD access on `line.user` and `line.bind.partner.wizard`. Assigned to `base.user_root` and `base.user_admin` by default. |
 
 ### Access Control (ir.model.access.csv)
 

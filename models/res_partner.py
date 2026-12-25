@@ -16,7 +16,7 @@ STAFF_IDENTITY_FIELDS = ('name', 'email')
 
 class ResPartner(models.Model):
     _inherit = 'res.partner'
-    line_user_ids = fields.One2many('line.user', 'partner_id', string='LINE 帳號')
+    line_user_ids = fields.One2many('line.user', 'partner_id', string='LINE Accounts')
 
     # ------------------------------------------------------------------
     # 員工聯絡人
@@ -64,9 +64,14 @@ class ResPartner(models.Model):
         for partner in self:
             changes = partner._line_staff_identity_changes(vals)
             if changes and partner._line_is_staff_partner():
-                _logger.warning('LINE：擋下入口帳號 uid=%s 修改員工聯絡人 id=%s 的 %s',
+                _logger.warning('LINE: blocked portal account uid=%s from changing staff contact id=%s fields %s',
                                 self.env.uid, partner.id, ','.join(changes))
-                raise UserError(_('這個聯絡人也是後台帳號，名字和 Email 請登入後台修改。'))
+                env = self.env
+                if not env.lang or env.user._is_public():
+                    # LIFF／webhook 的匿名流程沒有登入者的語言可用
+                    env = self.with_context(lang=self.env['line.api.service']._line_message_lang()).env
+                raise UserError(env._('This contact is also a back-office account. '
+                                      'Please log in to the back office to change its name or email.'))
 
     # ------------------------------------------------------------------
     # LINE 登入用的入口帳號（「綁定聯絡人」視窗用；判斷規則與 woow_odoo_line_liff 登入時相同）
@@ -111,7 +116,7 @@ class ResPartner(models.Model):
         self.ensure_one()
         login = self._line_portal_login_for(staff_user)
         if self._line_portal_login_taken(login):
-            raise UserError(_('登入名稱「%s」已經被其他帳號使用，請先處理那個帳號。', login))
+            raise UserError(_('The login "%s" is already used by another account. Please deal with that account first.', login))
         company = staff_user.company_id
         user = self.env['res.users'].sudo().with_context(
             no_reset_password=True, mail_create_nolog=True,
@@ -124,8 +129,8 @@ class ResPartner(models.Model):
             'groups_id': [Command.set([self.env.ref('base.group_portal').id])],
         })
         if not user.share or user.has_group('base.group_user') or user.partner_id != self:
-            raise UserError(_('建立的帳號不是單純的入口帳號，已取消。'))
-        _logger.info('LINE：替聯絡人 id=%s 建立 LINE 用入口帳號 uid=%s（後台帳號 uid=%s）',
+            raise UserError(_('The created account is not a plain portal account, so the operation was cancelled.'))
+        _logger.info('LINE: for contact id=%s created LINE portal account uid=%s (back-office account uid=%s)',
                      self.id, user.id, staff_user.id)
         return user
 
